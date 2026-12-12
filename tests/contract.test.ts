@@ -140,7 +140,7 @@ describe('API 契约：响应包装与身份约定', () => {
     expect(doc).toMatch(/\[a-z0-9-\]\{8,64\}/i);
   });
 
-  it('需要身份的接口都标注了 x-reader-id，未标注的只能是已登记的文档缺口', () => {
+  it('需要身份的接口都标注了 x-reader-id（缺口已全部修复）', () => {
     const doc = readDoc();
     const identityEndpoints = [
       'GET /api/v1/progress',
@@ -160,10 +160,9 @@ describe('API 契约：响应包装与身份约定', () => {
       if (!section.includes('x-reader-id')) missing.push(fragment);
     }
 
-    // 棘轮：文档修好后必须同步删除这里的登记项，否则本条转红提醒维护
-    expect(missing, `身份接口缺少 x-reader-id 声明：${missing.join(', ')}`).toEqual([
-      'POST /api/v1/progress'
-    ]);
+    // 历史缺口：POST /api/v1/progress 曾漏写身份要求，已在 docs/contracts 修复。
+    // 棘轮机制保留：若将来新增接口漏写，此断言会变红。
+    expect(missing, `身份接口缺少 x-reader-id 声明：${missing.join(', ')}`).toEqual([]);
   });
 });
 
