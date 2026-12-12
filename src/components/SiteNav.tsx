@@ -8,18 +8,28 @@ import { ThemeToggle } from './ThemeToggle';
 import { LocaleToggle } from './LocaleToggle';
 import { t } from '@/lib/i18n';
 
-const links = [
-  { href: '/', label: t('nav.home') },
-  { href: '/games', label: t('nav.games') },
-  { href: '/read', label: t('nav.read') },
-  { href: '/announcements', label: t('nav.announcements') },
-  { href: '/leaderboard', label: t('nav.leaderboard') },
-  { href: '/search', label: t('nav.search') },
-  { href: '/challenges', label: t('nav.challenges') },
-  { href: '/feedback', label: t('nav.feedback') },
-  { href: '/profile', label: t('nav.profile') },
-  { href: '/settings', label: t('nav.settings') }
-];
+/** 桌面端完整导航（10 项） */
+const DESKTOP_LINKS = [
+  { href: '/', label: 'nav.home', key: 'home' },
+  { href: '/games', label: 'nav.games', key: 'games' },
+  { href: '/read', label: 'nav.read', key: 'read' },
+  { href: '/announcements', label: 'nav.announcements', key: 'ann' },
+  { href: '/leaderboard', label: 'nav.leaderboard', key: 'rank' },
+  { href: '/search', label: 'nav.search', key: 'search' },
+  { href: '/challenges', label: 'nav.challenges', key: 'chal' },
+  { href: '/feedback', label: 'nav.feedback', key: 'fb' },
+  { href: '/profile', label: 'nav.profile', key: 'me' },
+  { href: '/settings', label: 'nav.settings', key: 'set' }
+] as const;
+
+/** 移动端底部标签（5 项，其余收进「我的」） */
+const MOBILE_TABS = [
+  { href: '/', label: '首页', icon: '🏠', key: 'home' },
+  { href: '/games', label: '游戏', icon: '🎮', key: 'games' },
+  { href: '/read', label: '书架', icon: '📚', key: 'read' },
+  { href: '/leaderboard', label: '排行', icon: '🏆', key: 'rank' },
+  { href: '/profile', label: '我的', icon: '👤', key: 'me' }
+] as const;
 
 export function SiteNav() {
   const pathname = usePathname();
@@ -34,7 +44,6 @@ export function SiteNav() {
     });
   }, [pathname]);
 
-  // 未读数：每次路由变化刷新（轻量轮询的替代方案）
   useEffect(() => {
     import('@/lib/client/reader').then(({ clientApi }) => {
       clientApi.get<{ unread: number }>('/api/v1/notifications?unread=1').then((r) => {
@@ -50,71 +59,125 @@ export function SiteNav() {
     router.push('/');
   }
 
+  const isActive = (href: string) =>
+    href === '/' ? pathname === '/' : pathname.startsWith(href);
+
   return (
-    <header className="sticky top-0 z-40 border-b border-[rgb(var(--line))] bg-[rgb(var(--canvas))]/85 backdrop-blur">
-      <nav className="mx-auto flex w-full max-w-5xl items-center gap-1 px-4 py-3">
-        <Link href="/" className="mr-auto flex items-center gap-2 font-semibold">
-          <span aria-hidden className="text-lg">
-            🎲
-          </span>
-          <span className="hidden sm:inline">Fun Read Play</span>
-        </Link>
+    <>
+      {/* 顶部栏：品牌 + 工具（移动与桌面共用） */}
+      <header className="sticky top-0 z-40 border-b border-[rgb(var(--line))] bg-[rgb(var(--canvas))]/85 backdrop-blur">
+        <div className="mx-auto flex w-full max-w-5xl items-center gap-2 px-4 py-2.5">
+          <Link href="/" className="mr-auto flex flex-none items-center gap-2 font-semibold">
+            <span aria-hidden className="text-lg">
+              🎲
+            </span>
+            <span className="hidden sm:inline">Fun Read Play</span>
+          </Link>
 
-        {links.map((l) => {
-          const active = l.href === '/' ? pathname === '/' : pathname.startsWith(l.href);
-          return (
+          {/* 桌面端：完整导航 */}
+          <nav className="hidden items-center gap-1 lg:flex" aria-label="主导航">
+            {DESKTOP_LINKS.map((l) => (
+              <Link
+                key={l.key}
+                href={l.href}
+                aria-current={isActive(l.href) ? 'page' : undefined}
+                className={`whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm transition-colors ${
+                  isActive(l.href)
+                    ? 'bg-[rgb(var(--ink))] text-[rgb(var(--canvas))]'
+                    : 'text-[rgb(var(--muted))] hover:bg-[rgb(var(--surface))]'
+                }`}
+              >
+                {t(l.label)}
+              </Link>
+            ))}
+          </nav>
+
+          {/* 移动端：只放关键入口，避免挤爆 */}
+          <nav className="flex items-center gap-0.5 lg:hidden" aria-label="快捷入口">
             <Link
-              key={l.href}
-              href={l.href}
-              aria-current={active ? 'page' : undefined}
-              className={`rounded-full px-3 py-1.5 text-sm transition-colors ${
-                active
-                  ? 'bg-[rgb(var(--ink))] text-[rgb(var(--canvas))]'
-                  : 'text-[rgb(var(--muted))] hover:bg-[rgb(var(--surface))]'
-              }`}
+              href="/search"
+              aria-label="搜索"
+              className="rounded-full px-2 py-1.5 text-sm text-[rgb(var(--muted))] hover:bg-[rgb(var(--surface))]"
             >
-              {l.label}
+              🔍
             </Link>
-          );
-        })}
+            <Link
+              href="/notifications"
+              aria-label={`通知${unread > 0 ? `，${unread} 条未读` : ''}`}
+              className="relative rounded-full px-2 py-1.5 text-sm text-[rgb(var(--muted))] hover:bg-[rgb(var(--surface))]"
+            >
+              🔔
+              {unread > 0 && (
+                <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[rgb(var(--brand))] px-1 text-[10px] font-bold text-white">
+                  {unread > 99 ? '99+' : unread}
+                </span>
+              )}
+            </Link>
+          </nav>
 
-        <LocaleToggle />
-        <ThemeToggle />
+          {/* 桌面端的通知入口 */}
+          <Link
+            href="/notifications"
+            aria-label={`通知${unread > 0 ? `，${unread} 条未读` : ''}`}
+            className="relative hidden rounded-full px-2 py-1.5 text-sm text-[rgb(var(--muted))] hover:bg-[rgb(var(--surface))] lg:block"
+          >
+            🔔
+            {unread > 0 && (
+              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[rgb(var(--brand))] px-1 text-[10px] font-bold text-white">
+                {unread > 99 ? '99+' : unread}
+              </span>
+            )}
+          </Link>
 
-        <Link
-          href="/notifications"
-          aria-label="通知"
-          className="relative rounded-full px-2 py-1.5 text-sm text-[rgb(var(--muted))] hover:bg-[rgb(var(--surface))]"
-        >
-          🔔
-          {unread > 0 && (
-            <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[rgb(var(--brand))] px-1 text-[10px] font-bold text-white">
-              {unread > 99 ? '99+' : unread}
-            </span>
-          )}
-        </Link>
+          <LocaleToggle />
+          <ThemeToggle />
 
-        {user ? (
-          <span className="flex items-center gap-2">
-            <span className="hidden text-sm text-[rgb(var(--muted))] sm:inline">
-              {user.displayName || user.username}
-            </span>
+          {user ? (
             <button
               onClick={handleLogout}
-              className="rounded-full border border-[rgb(var(--line))] px-3 py-1.5 text-sm text-[rgb(var(--muted))]"
+              className="whitespace-nowrap rounded-full border border-[rgb(var(--line))] px-2.5 py-1.5 text-xs text-[rgb(var(--muted))] sm:text-sm"
             >
               退出
             </button>
-          </span>
-        ) : (
-          <Link
-            href="/login"
-            className="rounded-full bg-[rgb(var(--brand))] px-3 py-1.5 text-sm font-semibold text-white"
-          >
-            登录
-          </Link>
-        )}
+          ) : (
+            <Link
+              href="/login"
+              className="whitespace-nowrap rounded-full bg-[rgb(var(--brand))] px-2.5 py-1.5 text-xs font-semibold text-white sm:text-sm"
+            >
+              登录
+            </Link>
+          )}
+        </div>
+      </header>
+
+      {/* 移动端底部标签栏 */}
+      <nav
+        className="fixed bottom-0 left-0 right-0 z-40 border-t border-[rgb(var(--line))] bg-[rgb(var(--canvas))]/95 backdrop-blur lg:hidden"
+        aria-label="底部导航"
+      >
+        <div className="mx-auto flex max-w-5xl">
+          {MOBILE_TABS.map((tab) => {
+            const active = isActive(tab.href);
+            return (
+              <Link
+                key={tab.key}
+                href={tab.href}
+                aria-current={active ? 'page' : undefined}
+                className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] transition-colors ${
+                  active ? 'text-[rgb(var(--brand))]' : 'text-[rgb(var(--muted))]'
+                }`}
+              >
+                <span aria-hidden className="text-base leading-none">
+                  {tab.icon}
+                </span>
+                <span>{tab.label}</span>
+              </Link>
+            );
+          })}
+        </div>
+        {/* 安全区（iPhone 刘海屏） */}
+        <div className="h-[env(safe-area-inset-bottom)]" />
       </nav>
-    </header>
+    </>
   );
 }

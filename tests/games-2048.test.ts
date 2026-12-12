@@ -215,3 +215,38 @@ describe('2048 · 终局判定', () => {
     expect(hasWon(g, 4096)).toBe(false);
   });
 });
+
+describe('2048 视觉（部署后修复）', () => {
+  it('方块配色覆盖 2 到 4096 的常用档位', async () => {
+    const src = await import('node:fs').then((m) =>
+      m.readFileSync('src/modules/games/defs/2048.def.tsx', 'utf8')
+    );
+    for (const v of [2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096]) {
+      expect(src).toContain(`${v}: { bg:`);
+    }
+  });
+
+  it('使用明确色阶而非 alpha 混合（深色主题下对比度稳定）', async () => {
+    const src = await import('node:fs').then((m) =>
+      m.readFileSync('src/modules/games/defs/2048.def.tsx', 'utf8')
+    );
+    // 不应再用 rgb(var(--brand) / 0.xx) 这种 alpha 写法
+    expect(src).not.toMatch(/backgroundColor: `rgb\(var\(--brand\) \/ /);
+    expect(src).toContain("bg: '#eee4da'");
+  });
+
+  it('空格用画布底色而非纯白 surface（避免棋盘上出现白色块）', async () => {
+    const src = await import('node:fs').then((m) =>
+      m.readFileSync('src/modules/games/defs/2048.def.tsx', 'utf8')
+    );
+    expect(src).toContain("value === 0 ? 'bg-[rgb(var(--canvas))]'");
+  });
+
+  it('数字位数多时字号自动缩小', async () => {
+    const src = await import('node:fs').then((m) =>
+      m.readFileSync('src/modules/games/defs/2048.def.tsx', 'utf8')
+    );
+    expect(src).toContain('digits >= 4');
+    expect(src).toContain('digits === 3');
+  });
+});

@@ -44,13 +44,33 @@ function seedPlay(): Play {
   return { grid: createGrid(SIZE, () => 0), score: 0, moves: 0 };
 }
 
+/**
+ * 方块配色：按数值分档，用明确的色阶而不是 alpha 混合。
+ * alpha 叠加在不同主题底色上对比度不稳定，且低 alpha 在大屏上几乎看不出。
+ */
+const TILE_STYLES: Record<number, { bg: string; fg: string }> = {
+  2: { bg: '#eee4da', fg: '#776e65' },
+  4: { bg: '#ede0c8', fg: '#776e65' },
+  8: { bg: '#f2b179', fg: '#ffffff' },
+  16: { bg: '#f59563', fg: '#ffffff' },
+  32: { bg: '#f67c5f', fg: '#ffffff' },
+  64: { bg: '#f65e3b', fg: '#ffffff' },
+  128: { bg: '#edcf72', fg: '#ffffff' },
+  256: { bg: '#edcc61', fg: '#ffffff' },
+  512: { bg: '#edc850', fg: '#ffffff' },
+  1024: { bg: '#edc53f', fg: '#ffffff' },
+  2048: { bg: '#edc22e', fg: '#ffffff' },
+  4096: { bg: '#3c3a32', fg: '#ffffff' }
+};
+
 function tileStyle(value: number): CSSProperties {
   if (value === 0) return {};
-  const level = Math.min(11, Math.round(Math.log2(value)));
+  const palette = TILE_STYLES[value] ?? TILE_STYLES[4096]!;
+  const digits = String(value).length;
   return {
-    backgroundColor: `rgb(var(--brand) / ${(0.12 + level * 0.07).toFixed(2)})`,
-    color: level >= 5 ? 'rgb(var(--surface))' : 'rgb(var(--ink))',
-    fontSize: level >= 8 ? '0.95rem' : '1.3rem'
+    backgroundColor: palette.bg,
+    color: palette.fg,
+    fontSize: digits >= 4 ? '1rem' : digits === 3 ? '1.15rem' : '1.3rem'
   };
 }
 
@@ -203,7 +223,7 @@ export function Game2048({ difficulty, onFinish, playerLabel }: GameProps) {
                 key={`${x}-${y}`}
                 style={tileStyle(value)}
                 className={`flex aspect-square items-center justify-center rounded-lg font-bold tabular-nums transition-colors ${
-                  value === 0 ? 'bg-[rgb(var(--surface))]' : ''
+                  value === 0 ? 'bg-[rgb(var(--canvas))]' : ''
                 }`}
               >
                 {value === 0 ? '' : value}

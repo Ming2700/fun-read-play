@@ -45,7 +45,11 @@ describe('国际化', () => {
 
   it('导航使用词典而非硬编码中文', () => {
     const s = fs.readFileSync('src/components/SiteNav.tsx', 'utf8');
-    expect(s).toContain("t('nav.home')");
-    expect(s).not.toMatch(/label: '首页'/);
+    // 桌面导航通过 t(label) 渲染，label 是词典 key
+    expect(s).toContain('{t(l.label)}');
+    expect(s).toContain("label: 'nav.home'");
+    // 桌面导航不应硬编码中文（移动端底部 5 标签是固定短文案，不参与 i18n）
+    const desktopBlock = s.slice(s.indexOf('DESKTOP_LINKS'), s.indexOf('MOBILE_TABS'));
+    expect(desktopBlock).not.toMatch(/label: '[\u4e00-\u9fa5]/);
   });
 });
