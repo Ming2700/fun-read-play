@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { clientApi } from '@/lib/client/reader';
 
 type Theme = 'light' | 'sepia' | 'dark';
@@ -140,6 +141,28 @@ export default function SettingsPage() {
               </button>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section className="rounded-3xl bg-[rgb(var(--surface))] p-5">
+        <h2 className="text-sm font-semibold">更多功能</h2>
+        <div className="mt-2 grid grid-cols-2 gap-2 text-sm">
+          {[
+            { href: '/search', label: '🔍 搜索' },
+            { href: '/announcements', label: '📢 公告' },
+            { href: '/challenges', label: '🎯 每日挑战' },
+            { href: '/feedback', label: '💬 反馈' },
+            { href: '/notifications', label: '🔔 通知' },
+            { href: '/me/account', label: '⚙️ 账号与数据' }
+          ].map((l) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              className="rounded-xl border border-[rgb(var(--line))] px-3 py-2 text-[rgb(var(--muted))] hover:bg-[rgb(var(--canvas))]"
+            >
+              {l.label}
+            </Link>
+          ))}
         </div>
       </section>
 

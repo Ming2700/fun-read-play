@@ -38,7 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           跳到主要内容
         </a>
         <SiteNav />
-        <main id="main" className="mx-auto w-full max-w-5xl px-4 pb-24 pt-6">
+        <main id="main" className="mx-auto w-full max-w-5xl px-4 pb-28 pt-6 lg:pb-24">
           {children}
         </main>
         <footer className="border-t border-[rgb(var(--line))] py-6 text-center text-xs text-[rgb(var(--muted))]">
