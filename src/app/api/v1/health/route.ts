@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { queryOne } from '@/lib/db';
+import { cache } from '@/lib/cache';
 import { logger, newRequestId } from '@/lib/logger';
 import { ok } from '@/lib/http';
 
@@ -30,6 +31,7 @@ function checkDb(): DbCheck {
  *
  * 默认（liveness）：只回报进程存活与基本信息，不查库 —— 反代可高频探测
  * ?deep=1（readiness）：额外检查数据库连通与延迟，失败返回 503 —— 用于部署后验收与告警
+ *              同时回报缓存统计，用来判断章节读取是否真的命中缓存（见 docs/MODULES.md）
  */
 export async function GET(req: Request) {
   const url = new URL(req.url);
@@ -49,6 +51,7 @@ export async function GET(req: Request) {
   }
 
   const db = checkDb();
+  const cacheStats = cache.stats();
   const log = logger.child({ module: 'health', requestId });
 
   if (!db.ok) {
@@ -69,5 +72,14 @@ export async function GET(req: Request) {
   // 慢查询标记：健康检查本身超过 200ms 说明 DB 有问题
   if (db.latencyMs > 200) log.warn('slow db probe', { latencyMs: db.latencyMs });
 
-  return ok({ ...base, checks: { db } });
+  return ok({
+    ...base,
+    checks: { db },
+    cache: {
+      size: cacheStats.size,
+      hits: cacheStats.hits,
+      misses: cacheStats.misses,
+      hitRate: cacheStats.hitRate
+    }
+  });
 }
