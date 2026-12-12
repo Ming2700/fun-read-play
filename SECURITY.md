@@ -23,17 +23,6 @@
 - 单实例 SQLite，未做多进程写入压力测试
 - 无用户登录，读者身份可被伪造（仅影响自己的数据，无越权面）
 
-## 依赖漏洞豁免（显式登记）
-
-门禁脚本 `scripts/audit-gate.mjs`：生产依赖的 critical / high 默认阻断，豁免项必须在下列登记。
-
-| 包 | 级别 | 原因 | 跟踪 |
-|---|---|---|---|
-| `next` | critical | RSC DoS。本站页面均 `force-dynamic`，不接受复杂 RSC payload；单实例 + 反代限流下降级。升级 Next 15 需同步 React 19，单独 PR 处理 | ROADMAP P0 |
-| `postcss` | high | 经 next 传递；XSS 需攻击者控制构建期 CSS 输入，本项目构建输入可信 | ROADMAP P0 |
-
-开发依赖（`vitest` / `tinypool` 等）的漏洞只报告不阻断：不进入运行时产物。
-
 ## 支持范围
 
 只维护 `main` 分支的最新版本。

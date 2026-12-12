@@ -2,10 +2,8 @@
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
-  experimental: {
-    // 服务端读取小说 JSON 时避免被打进客户端包
-    serverComponentsExternalPackages: ['node:sqlite']
-  },
+  // Next 15：serverComponentsExternalPackages 已提升为顶层配置
+  serverExternalPackages: ['node:sqlite'],
   async headers() {
     return [
       {
