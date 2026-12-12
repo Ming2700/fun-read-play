@@ -8,7 +8,7 @@ import { AppError } from '@/lib/errors';
 import { logger } from '@/lib/logger';
 import { record as audit } from '@/lib/audit';
 import { checkPasswordStrength, hashPassword, verifyPassword } from '@/lib/auth/password';
-import type { Role } from '@/lib/auth/roles';
+import { hasPermission, type Permission, type Role } from '@/lib/auth/roles';
 import {
   bindReader,
   clearFailures,
@@ -238,6 +238,22 @@ export function changePassword(input: {
 
   updatePasswordHash(input.userId, hashPassword(input.newPassword));
   deleteUserSessions(input.userId, input.keepToken);
+}
+
+/**
+ * 权限校验：无会话或权限不足时抛 AppError，由 guard 统一转成 403
+ * 用法：const user = requirePermission(token, 'audit:read')
+ */
+export function requirePermission(
+  token: string | null | undefined,
+  permission: Permission
+): UserRecord {
+  const user = sessionUser(token);
+  if (!user) throw new AppError('no_reader', '请先登录');
+  if (!hasPermission(user.role, permission)) {
+    throw new AppError('forbidden', `缺少权限：${permission}`);
+  }
+  return user;
 }
 
 export const AUTH_LIMITS = { LOCK_WINDOW_MS, LOCK_THRESHOLD, SESSION_DAYS };
