@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import Link from 'next/link';
 import './globals.css';
 import { SiteNav } from '@/components/SiteNav';
 
@@ -31,7 +32,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
         </main>
         <footer className="border-t border-[rgb(var(--line))] py-6 text-center text-xs text-[rgb(var(--muted))]">
-          Fun Read Play · 内容均为公有领域作品 · 代码 MIT
+          <p>Fun Read Play · 内容均为公有领域作品 · 代码 MIT</p>
+          <p className="mt-1.5 flex justify-center gap-3">
+            <Link href="/privacy" className="hover:underline">隐私政策</Link>
+            <Link href="/terms" className="hover:underline">用户协议</Link>
+            <Link href="/announcements" className="hover:underline">公告</Link>
+          </p>
         </footer>
       </body>
     </html>
