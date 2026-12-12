@@ -20,6 +20,8 @@ Base：`/api/v1`　格式：JSON　字符集：UTF-8
 |---|---|---|
 | `validation_error` | 422 | 请求体不符合 zod schema |
 | `no_reader` | 401 | 缺少或非法的 `x-reader-id` |
+
+> 需要身份的接口：`GET/POST /progress`、`POST /scores`、`GET /points`、`GET /achievements`（后者匿名可访问但无解锁数据）。
 | `not_found` | 404 | 资源不存在 |
 | `bad_index` | 422 | 章节序号不合法 |
 | `unknown_game` | 404 | 游戏未注册 |
@@ -117,7 +119,7 @@ x-reader-id: r-<uuid>
 
 ## POST /api/v1/progress
 
-保存进度。`percent >= 0.9` 视为读完，记积分（每章每天一次）并求值成就。
+保存进度。**需 `x-reader-id`**（写的是当前读者的进度）。`percent >= 0.9` 视为读完，记积分（每章每天一次）并求值成就。
 
 ```json
 // 请求
