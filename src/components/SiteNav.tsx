@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { authApi, clearSession, getSessionToken, type SessionUser } from '@/lib/client/auth';
+import { ThemeToggle } from './ThemeToggle';
 
 const links = [
   { href: '/', label: '首页' },
@@ -74,6 +75,8 @@ export function SiteNav() {
             </Link>
           );
         })}
+
+        <ThemeToggle />
 
         <Link
           href="/notifications"

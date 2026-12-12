@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { clientApi } from '@/lib/client/reader';
+import { Loading, Empty } from '@/components/ui';
 
 interface Hit {
   type: 'book' | 'chapter' | 'announcement';
@@ -61,24 +62,12 @@ function SearchInner() {
         </button>
       </form>
 
-      {hits === null && q && (
-        <div className="py-8 text-center text-sm text-[rgb(var(--muted))]">搜索中…</div>
-      )}
+      {hits === null && q && <Loading label="搜索中…" />}
 
-      {hits === null && !q && (
-        <div className="rounded-2xl bg-[rgb(var(--surface))] px-4 py-10 text-center text-sm text-[rgb(var(--muted))]">
-          输入关键词开始搜索
-        </div>
-      )}
+      {hits === null && !q && <Empty icon="🔍" title="输入关键词开始搜索" hint="支持书名、作者、章节名、公告" />}
 
       {hits && hits.length === 0 && (
-        <div className="rounded-2xl bg-[rgb(var(--surface))] px-4 py-10 text-center">
-          <div className="text-3xl" aria-hidden>
-            🔍
-          </div>
-          <p className="mt-2 text-sm text-[rgb(var(--muted))]">没找到「{q}」</p>
-          <p className="mt-1 text-xs text-[rgb(var(--muted))]">换个关键词试试，或去书架随便看看</p>
-        </div>
+        <Empty icon="🔍" title={`没找到「${q}」`} hint="换个关键词试试，或去书架随便看看" />
       )}
 
       {hits && hits.length > 0 && (
