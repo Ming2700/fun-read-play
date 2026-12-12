@@ -100,6 +100,56 @@ jobs:
         env:
           npm_config_registry: https://registry.npmjs.org
 
+  secrets:
+    name: secret 扫描
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # 未授权就阻断：这里刻意不加 continue-on-error
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # PR 区间扫描需要 base 与 head 都在本地历史里
+          fetch-depth: 0
+
+      - name: 安装 gitleaks
+        env:
+          GITLEAKS_VERSION: '8.30.1'
+        run: |
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
+            -o /tmp/gitleaks.tar.gz
+          tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
+          install -m 0755 /tmp/gitleaks /usr/local/bin/gitleaks
+          gitleaks version
+
+      - name: 计算扫描区间
+        id: range
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE="${{ github.event.pull_request.base.sha }}"
+            HEAD="${{ github.event.pull_request.head.sha }}"
+          else
+            BASE="${{ github.event.before }}"
+            HEAD="${{ github.sha }}"
+          fi
+          # 新建分支 / 首次推送时 before 是全 0，退化为只扫最后一个提交
+          case "$BASE" in
+            ''|0000000000000000000000000000000000000000)
+              BASE="$(git rev-parse "${HEAD}^" 2>/dev/null || echo "$HEAD")" ;;
+          esac
+          git cat-file -e "${BASE}^{commit}" 2>/dev/null || git fetch --no-tags origin "$BASE" || true
+          RANGE="${BASE}..${HEAD}"
+          echo "range=$RANGE" >> "$GITHUB_OUTPUT"
+          echo "扫描区间：$RANGE"
+
+      - name: gitleaks 扫描本次改动
+        # --log-opts 只扫 PR/推送带来的提交，不做全历史扫描（慢且会命中旧提交）
+        run: |
+          gitleaks detect \
+            --config .gitleaks.toml \
+            --no-banner \
+            --redact \
+            --log-opts="${{ steps.range.outputs.range }}"
+
   guard:
     name: main 直推检查
     runs-on: ubuntu-latest

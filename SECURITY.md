@@ -60,10 +60,36 @@ MVP 未实现。接入点：
 
 错误码已预留 `rate_limited`（429）。
 
-## Secret 扫描（待接入 CI）
+## Secret 扫描（已接入 CI）
 
-计划：CI 增加 `gitleaks` 或 GitHub 原生 secret scanning（public 仓库自动开启）。
-当前缓解：`.gitignore` 排除 `.env`，代码中不硬编码密钥。
+CI 的 `secrets` job（`.github/workflows/ci.yml`）用 [gitleaks](https://github.com/gitleaks/gitleaks) 扫描 **本次 PR / 推送的提交区间**（`--log-opts=<base>..<head>`），命中即失败并阻断合并；未设置 `continue-on-error`，也不依赖 GitHub 原生 secret scanning（私有仓库不可用）。
+
+| 项 | 内容 |
+|---|---|
+| 引擎 | gitleaks 8.30.1（CI 固定版本，Go 单二进制，无需额外运行时） |
+| 配置 | `.gitleaks.toml`：`extend.useDefault = true` 继承内置规则 |
+| 自定义规则 | `fun-read-play-token`：`gho_` / `ghp_` / `ghu_` / `ghs_` / `ghr_` 与 `sk-` 前缀 token |
+| 扫描范围 | 只扫 PR 带来的提交（base..head）；不做全历史扫描，避免慢与命中旧提交 |
+| 本地自查 | `npm run secret:scan`（等价脚本 `scripts/secret-scan.sh`） |
+| 失败处理 | job 红 → 阻断合并；密钥已推送则先轮换，再决定是否重写历史 |
+
+### 白名单与理由
+
+| 白名单 | 理由 |
+|---|---|
+| `content/books/*.json` | 《西游记》《三国演义》公版正文，含大量中文与长数字串，内置高熵规则易误报 |
+| `package-lock.json`、`*.lock` | 依赖树里的 `integrity` 是 base64 哈希、包 URL 带长串，属正常内容 |
+| `docs/**` | 文档中会出现示例密钥片段/正则说明，不参与门禁 |
+| `node_modules/`、`.next/`、`dist/`、`coverage/`、`out/` | 构建与依赖产物，不是仓库源码 |
+
+`.env.example` **不在**白名单内：它只含占位符，应当被正常扫描并通过——这样白名单就不会掩盖真实的模板泄漏。
+
+### 绕过方式
+
+没有 `[skip secret]`、没有 `continue-on-error`、也没有按路径豁免的 PR 标签。
+唯一的例外途径是 **PR 审查**：确认是误报（例如测试夹具或误匹配）后，由 reviewer 在 PR 中记录判断并放行合并；规则本身需要调整时改 `.gitleaks.toml` 走同一条 PR 流程。
+
+当前缓解（纵深防御）：`.gitignore` 排除 `.env`/`data/*.db`，代码中不硬编码密钥，CI 不注入生产密钥。
 
 ## 支持范围
 

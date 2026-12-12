@@ -1,0 +1,37 @@
+# gitleaks 配置：继承默认规则 + 本项目白名单 + 自定义 token 规则
+# 用法：
+#   CI   gitleaks detect --config .gitleaks.toml --no-banner --redact --log-opts=<base>..<head>
+#   本地 npm run secret:scan（见 scripts/secret-scan.sh）
+# 文档：docs/QUALITY_BASELINE.md、SECURITY.md#secret-扫描已接入-ci
+
+title = "fun-read-play secret 扫描规则"
+
+[extend]
+# 继承 gitleaks 内置规则集（AWS / GCP / GitHub / Slack / OpenAI / 私钥 / 数据库 URL 等）
+useDefault = true
+
+# ── 自定义规则：本项目会接触到的 token 前缀 ───────────────────────────
+# ghp_ / gho_ / ghu_ / ghs_ / ghr_：GitHub classic PAT、OAuth、App token
+# sk- / sk-proj-：OpenAI 及其他 "sk-" 前缀的服务密钥
+[[rules]]
+id = "fun-read-play-token"
+description = "GitHub / sk- 形式的前缀 token"
+regex = '''\b(?:gh[pousr]_[A-Za-z0-9]{36,}|sk-[A-Za-z0-9_-]{20,})\b'''
+tags = ["secret", "token"]
+
+# ── 全局白名单 ───────────────────────────────────────────────────────
+# 只放"正文/文档/锁文件/构建产物"这类必然出现长随机串的地方，
+# .env.example 不在白名单里：它只有占位符，应当被扫描并通过。
+[allowlist]
+description = "公版小说正文、锁文件、文档与构建产物"
+paths = [
+  # 《西游记》《三国演义》公版全文 JSON：大量中文与长串数字，易误报
+  '''content/books/.*\.json$''',
+  # 依赖锁文件含大量 base64/hex 形态的 integrity 哈希与 URL
+  '''(^|/)package-lock\.json$''',
+  '''\.lock$''',
+  # 文档里存在示例密钥片段（如 SECURITY.md 的说明），不参与门禁
+  '''(^|/)docs/.*''',
+  # 构建/依赖产物，不属于仓库源码
+  '''(^|/)(node_modules|\.next|dist|coverage|out)/.*''',
+]

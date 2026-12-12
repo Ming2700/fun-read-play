@@ -46,6 +46,7 @@ npm run build && npm start
 | `npm run db:seed` | 导入书籍内容（幂等，含完整性校验） |
 | `npm run content:verify` | 检查章节数、缺失章节、字数一致性 |
 | `npm run perf:baseline` | 测量构建体积与接口耗时（对比 docs/PERF_BASELINE.md） |
+| `npm run secret:scan` | 本地 gitleaks 扫描（无 gitleaks 时提示安装并跳过） |
 
 ## 目录
 
