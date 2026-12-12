@@ -26,10 +26,22 @@
 | 职责 | 书籍/章节仓储、完整性校验、内容源适配器契约、主题注册表 |
 | 输入 | `bookId`、`chapterIdx` |
 | 输出 | `BookSummary`、`Chapter`、`verifyBook()` 报告 |
-| 依赖 | `lib/db` |
+| 依赖 | `lib/db`、`lib/cache`、`lib/logger` |
 | Owner | Reading-Agent / Backend |
 | 扩展 | 实现 `ContentSourceAdapter` 接入新源 |
-| 测试 | `tests/reading-themes.test.ts`、`reading-reader.test.ts`（30 条） |
+| 缓存 | `getChapter` 走 `lib/cache`，key `chapter:{bookId}:{idx}`，TTL `CHAPTER_CACHE_TTL_MS`（默认 5 分钟）；`CHAPTER_CACHE=off` 直连库；导入后按 `chapter:` 前缀失效 |
+| 测试 | `tests/reading-themes.test.ts`、`reading-reader.test.ts`（30 条）、`chapter-cache.test.ts`（18 条） |
+
+**章节缓存边界**：
+
+- 只缓存存在的章节，不缓存 `null` —— 内容补录后不会残留「查不到」的假结果。
+- 缓存是**进程内**的：`next dev` 多 worker、PM2 cluster、多实例部署各自持有一份，
+  互不可见也互不可失效。`scripts/seed.ts` 导入后调 `cache.delByPrefix('chapter:')`
+  只对本进程有效。**多进程/多实例场景必须换 Redis 等共享实现**（实现同一个
+  `CacheStore` 接口即可，调用方不改），否则其它进程会在 TTL 内继续返回旧正文。
+- 命中/未命中以 `debug` 级记录（字段 `bookId`、`chapterIdx`、`hit`）；
+  `GET /api/v1/health?deep=1` 的 `cache` 字段（`size/hits/misses/hitRate`）用于线上判断
+  缓存是否真的在起作用。排查「是不是缓存的问题」时先 `CHAPTER_CACHE=off` 复现一次。
 
 ### points（积分）
 

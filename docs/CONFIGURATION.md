@@ -20,7 +20,14 @@
 | `DATABASE_FILE` | `./data/app.db` | ✅ | SQLite 文件路径；生产必填 |
 | `LOG_LEVEL` | `info` | — | `debug\|info\|warn\|error\|silent` |
 | `SLOW_REQUEST_MS` | `500` | — | 慢请求阈值（50–60000） |
+| `CHAPTER_CACHE` | `on` | — | 章节缓存开关：`off` 时 `getChapter` 直连数据库（排查「是不是缓存的问题」） |
+| `CHAPTER_CACHE_TTL_MS` | `300000` | — | 章节缓存 TTL（毫秒，正数才生效；非法值回退默认 5 分钟） |
 | `ADMIN_PASSWORD` | 无 | ✅ | 仅校验存在性，永不打印 |
+
+> 缓存作用域：`lib/cache` 是**进程内**内存实现。`next dev` 多 worker、PM2 cluster、
+> 多实例部署时各进程各有一份，`CHAPTER_CACHE` 只对读它的那个进程生效，内容导入后的
+> 失效也只清当前进程。要跨进程一致必须换 Redis（实现同一个 `CacheStore` 接口，
+> 调用方不改）。详见 `docs/MODULES.md` 的 reading 模块说明。
 
 ### 公开（`NEXT_PUBLIC_`，会打进客户端）
 

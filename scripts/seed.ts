@@ -3,6 +3,10 @@
  *
  * 幂等：按 book_id 先删后插，可重复执行。
  * 完整性：导入前校验章节数、字数与 meta 中声明一致，不一致直接失败。
+ * 缓存：导入后清 `chapter:` 前缀，避免旧正文在 TTL 内继续被返回。
+ *       注意内存缓存是进程内的 —— 本脚本与 Next 服务不是同一个进程，
+ *       这里的清理只对脚本自身有效；生产多进程/多实例需换 Redis 共享缓存
+ *       （见 docs/MODULES.md 的 reading 模块说明）。
  *
  * 用法：npm run db:seed
  */
@@ -11,6 +15,8 @@ import path from 'node:path';
 import type { BookFile } from '../src/modules/reading/types';
 import { exec, queryOne, transaction } from '../src/lib/db/index.js';
 import { record as audit } from '../src/lib/audit';
+import { cache } from '../src/lib/cache';
+import { CHAPTER_CACHE_PREFIX } from '../src/modules/reading/repository';
 
 const CONTENT_DIR = path.join(process.cwd(), 'content/books');
 
@@ -74,6 +80,10 @@ function main() {
     console.log(`[seed] 已导入 ${book.title}：${book.chapters.length} 回 / ${chars.toLocaleString()} 字`);
   }
 
+  // 清章节缓存：全新的正文不该被旧缓存挡住（TTL 内可能读到改前的这一章）。
+  // 前缀与 repository.ts 的 CHAPTER_CACHE_PREFIX 同源，避免两边写死不一致。
+  cache.delByPrefix(CHAPTER_CACHE_PREFIX);
+
   audit({
     action: 'content.import',
     actor: 'system:seed',
@@ -87,6 +97,9 @@ function main() {
 
   const count = queryOne<{ n: number }>('SELECT COUNT(*) AS n FROM books');
   console.log(`[seed] 完成，共 ${count?.n ?? 0} 本书 / ${totalChapters} 章`);
+  console.log(
+    `[seed] 已清 ${CHAPTER_CACHE_PREFIX}* 缓存（仅本进程；多实例部署需 Redis，见 docs/MODULES.md）`
+  );
 }
 
 main();
