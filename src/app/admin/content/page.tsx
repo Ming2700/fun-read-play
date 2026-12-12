@@ -92,6 +92,7 @@ export default function AdminContentPage() {
                   {editing === b.id ? (
                     <input
                       value={form.title}
+                      aria-label="书名"
                       onChange={(e) => setForm({ ...form, title: e.target.value })}
                       className="w-full rounded-lg border border-[rgb(var(--line))] bg-[rgb(var(--canvas))] px-2 py-1"
                     />
@@ -106,6 +107,7 @@ export default function AdminContentPage() {
                   {editing === b.id ? (
                     <input
                       value={form.author}
+                      aria-label="作者"
                       onChange={(e) => setForm({ ...form, author: e.target.value })}
                       className="w-full rounded-lg border border-[rgb(var(--line))] bg-[rgb(var(--canvas))] px-2 py-1"
                     />

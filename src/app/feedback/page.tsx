@@ -109,6 +109,7 @@ export default function FeedbackPage() {
           value={form.title}
           onChange={(e) => setForm({ ...form, title: e.target.value })}
           placeholder="标题（至少 4 字）"
+          aria-label="反馈标题"
           maxLength={120}
           className="w-full rounded-xl border border-[rgb(var(--line))] bg-[rgb(var(--canvas))] px-3 py-2 text-sm"
         />
@@ -116,6 +117,7 @@ export default function FeedbackPage() {
           value={form.body}
           onChange={(e) => setForm({ ...form, body: e.target.value })}
           placeholder="具体描述（至少 10 字）"
+          aria-label="反馈内容"
           rows={4}
           maxLength={2000}
           className="w-full rounded-xl border border-[rgb(var(--line))] bg-[rgb(var(--canvas))] px-3 py-2 text-sm"
@@ -124,6 +126,7 @@ export default function FeedbackPage() {
           value={form.contact}
           onChange={(e) => setForm({ ...form, contact: e.target.value })}
           placeholder="联系方式（可选）"
+          aria-label="联系方式（可选）"
           maxLength={120}
           className="w-full rounded-xl border border-[rgb(var(--line))] bg-[rgb(var(--canvas))] px-3 py-2 text-sm"
         />

@@ -145,6 +145,7 @@ export default function AdminFeedbackPage() {
                     value={reply}
                     onChange={(e) => setReply(e.target.value)}
                     placeholder="回复内容"
+                    aria-label="回复内容"
                     className="flex-1 rounded-lg border border-[rgb(var(--line))] bg-[rgb(var(--canvas))] px-2 py-1 text-xs"
                   />
                   <button
