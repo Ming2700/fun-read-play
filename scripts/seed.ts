@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { BookFile } from '../src/modules/reading/types';
 import { exec, queryOne, transaction } from '../src/lib/db/index.js';
+import { record as audit } from '../src/lib/audit';
 
 const CONTENT_DIR = path.join(process.cwd(), 'content/books');
 
@@ -72,6 +73,17 @@ function main() {
     totalChapters += book.chapters.length;
     console.log(`[seed] 已导入 ${book.title}：${book.chapters.length} 回 / ${chars.toLocaleString()} 字`);
   }
+
+  audit({
+    action: 'content.import',
+    actor: 'system:seed',
+    targetType: 'books',
+    result: 'ok',
+    detail: {
+      books: books.map((b) => ({ id: b.id, chapters: b.chapters.length, chars: b.source.charCount })),
+      totalChapters
+    }
+  });
 
   const count = queryOne<{ n: number }>('SELECT COUNT(*) AS n FROM books');
   console.log(`[seed] 完成，共 ${count?.n ?? 0} 本书 / ${totalChapters} 章`);
