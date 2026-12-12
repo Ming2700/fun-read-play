@@ -7,6 +7,8 @@ import { emit } from '@/lib/events/bus';
 import { evaluate, collectStats } from '@/modules/achievements/registry';
 import { rewardGame, balanceOf } from '@/modules/points/ledger';
 import { trackEvent } from '@/lib/analytics';
+import { logger } from '@/lib/logger';
+import { checkScore } from '@/modules/games/score-guard';
 
 import { query } from '@/lib/db';
 import { listGameMetas } from '@/modules/games/registry';
@@ -65,11 +67,29 @@ export async function POST(req: Request) {
     if (!game) return fail('游戏不存在', 404, 'unknown_game');
     if (!roundId) return fail('缺少 roundId', 422, 'validation_error');
 
+    // 反作弊：分数需在理论上界内，异常记录打 suspicious 标记（不丢弃，供审计）
+    const verdict = checkScore({ gameId, score, meta });
+
     const now = new Date().toISOString();
     exec(
       'INSERT INTO game_scores(reader_id, game_id, score, meta_json, created_at) VALUES (?, ?, ?, ?, ?)',
-      [readerId, gameId, score, JSON.stringify({ difficulty, roundId, ...meta }), now]
+      [
+        readerId,
+        gameId,
+        score,
+        JSON.stringify({ difficulty, roundId, ...meta, ...(verdict.suspicious ? { suspicious: true, reason: verdict.reason } : {}) }),
+        now
+      ]
     );
+
+    if (verdict.suspicious) {
+      logger.child({ module: 'scores' }).warn('suspicious score', {
+        readerId,
+        gameId,
+        score,
+        reason: verdict.reason
+      });
+    }
 
     emit({ type: 'game.completed', gameId, readerId, score });
     trackEvent('game.finish', { gameId, score, difficulty });
@@ -79,6 +99,7 @@ export async function POST(req: Request) {
 
     return ok({
       saved: true,
+      suspicious: verdict.suspicious,
       earnedPoints: earned,
       balance: balanceOf(readerId),
       unlocked: unlocked.map((a) => ({ id: a.id, title: a.title, icon: a.icon }))
