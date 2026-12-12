@@ -43,6 +43,7 @@ npm run build && npm start
 | `npm run db:migrate` | 执行迁移（幂等） |
 | `npm run db:seed` | 导入书籍内容（幂等，含完整性校验） |
 | `npm run content:verify` | 检查章节数、缺失章节、字数一致性 |
+| `npm run perf:baseline` | 测量构建体积与接口耗时（对比 docs/PERF_BASELINE.md） |
 
 ## 目录
 
