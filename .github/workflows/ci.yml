@@ -60,9 +60,10 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
-      - name: npm audit（高危及以上阻断）
-        run: npm audit --audit-level=high
-        continue-on-error: false
+      - name: 依赖审计门禁（fail-closed）
+        run: node scripts/audit-gate.mjs
+        env:
+          npm_config_registry: https://registry.npmjs.org
 
   guard:
     name: main 直推检查
