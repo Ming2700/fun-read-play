@@ -15,7 +15,7 @@
 | 1.2 | Secret 扫描进 CI | DevOps | `feat/secret-scan` | 待开始 | 误提交密钥 CI 阻断 |
 | 1.3 | Playwright E2E | QA | `test/e2e` | 待开始 | 主链路自动跑通 |
 | 1.4 | 性能基线 | DevOps | `chore/perf-baseline` | 完成 | 数据写入 PERF_BASELINE.md |
-| 1.5 | 错误监控查询 | Backend | `feat/client-error-query` | 待开始 | 前端错误可查 |
+| 1.5 | 错误监控查询 | Backend | `feat/error-audit` | 完成 | 前端错误落 audit_log 可查 |
 
 ## 下一步（Phase 1 之后）
 
@@ -62,7 +62,7 @@
 - [ ] 1.2 Secret 扫描生效
 - [ ] 1.3 E2E 主链路通过
 - [x] 1.4 性能基线记录
-- [ ] 1.5 错误监控可查
+- [x] 1.5 错误监控可查
 - [ ] 全新 clone 回归通过
 - [ ] 无 P0 缺陷
 - [ ] DONE / CHANGELOG / SYSTEM_REPORT 已更新

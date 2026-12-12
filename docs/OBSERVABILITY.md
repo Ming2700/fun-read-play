@@ -90,6 +90,25 @@ curl -s "http://127.0.0.1:3000/api/v1/health?deep=1"
 
 反代建议：`/api/v1/health` 做存活探测（10s 间隔），部署后手工跑一次 `?deep=1` 验收。
 
+## 前端错误查询
+
+前端错误双写：结构化日志（实时）+ `audit_log`（持久）。
+
+```bash
+# 最近的客户端错误
+sqlite3 data/app.db "select created_at, target_id, json_extract(detail_json,'$.message')
+  from audit_log where action='client.error' order by id desc limit 20;"
+
+# 按页面统计错误数
+sqlite3 data/app.db "select target_id, count(*) from audit_log
+  where action='client.error' group by target_id order by 2 desc;"
+
+# 按 digest 关联服务端日志
+journalctl -u fun-read-play | grep '<digest>'
+```
+
+浏览器侧：错误边界会显示「错误编号 xxx」（即 digest），用户报错时报这个编号即可定位。
+
 ## 指标（预留）
 
 MVP 未暴露 `/metrics`。未来接入方式：
