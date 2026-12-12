@@ -23,5 +23,5 @@ export async function GET(
       next: idx < book.chapterCount ? idx + 1 : null,
       total: book.chapterCount
     });
-  });
+  }, { route: 'books.chapter' });
 }

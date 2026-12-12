@@ -10,5 +10,5 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     const report = verifyBook(id);
     if (!report) return notFound('这本书不存在');
     return ok(report);
-  });
+  }, { route: 'books.verify' });
 }

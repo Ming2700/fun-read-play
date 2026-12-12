@@ -1,10 +1,10 @@
-import { ok } from '@/lib/http';
+import { ok, guard } from '@/lib/http';
 import { listGameMetas } from '@/modules/games/registry';
 
 export const runtime = 'nodejs';
 
 export async function GET() {
-  return ok(
+  return guard(async () => ok(
     listGameMetas().map((g) => ({
       id: g.id,
       title: g.title,
@@ -17,5 +17,5 @@ export async function GET() {
       basePoints: g.basePoints,
       icon: g.icon
     }))
-  );
+  ), { route: 'games' });
 }
