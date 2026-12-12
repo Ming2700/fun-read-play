@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getById } from '@/modules/announcements/repository';
+import { ArticleJsonLd } from '@/components/SeoJsonLd';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,6 +15,12 @@ export default async function AnnouncementDetail({ params }: { params: Promise<{
 
   return (
     <article className="mx-auto max-w-2xl space-y-4">
+      <ArticleJsonLd
+        title={item.title}
+        body={item.body}
+        url={`${process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'}/announcements/${item.id}`}
+        publishedAt={item.publishedAt}
+      />
       <nav className="text-sm text-[rgb(var(--muted))]">
         <Link href="/announcements" className="hover:underline">
           公告
