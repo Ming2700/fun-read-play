@@ -10,6 +10,7 @@
 | Lint | 0 warning / 0 error | `npm run lint` |
 | 格式化 | Prettier | `npm run format` |
 | 单元测试 | 关键逻辑全覆盖，全绿 | `npm test` |
+| E2E | 主链路（首页 → 游戏 → 阅读 → 积分）自动跑通，0 pageerror | `npm run test:e2e`（chromium，CI job `e2e`） |
 | 构建 | `npm run build` 成功 | CI |
 | 依赖 | 生产依赖 0 critical / 0 high | `audit-gate.mjs`（fail-closed） |
 | 内容 | 章节数/序号/字数一致 | `content:verify` |
@@ -88,6 +89,6 @@ Phase 1 要求把上述数字写成可复现的测量记录。
 | 分支 | 短生命周期，命名规范 |
 | PR | ≤400 行有效变更，模板填全 |
 | 审查 | 非作者审查（子 Agent 或人工） |
-| CI | 全绿才合并 |
+| CI | 全绿才合并（`quality` → `e2e` / `audit` / `guard`） |
 | main | 必须 PR + CI 绿，禁 force push |
 | 发布 | 打 tag + release notes + 回滚说明 |

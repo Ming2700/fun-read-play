@@ -1,4 +1,6 @@
 node_modules/
+# 本地 node_modules 软链（worktree 共享主仓库依赖），不入库
+node_modules
 .next/
 out/
 dist/
@@ -24,3 +26,9 @@ next-env.d.ts
 .tsbuildinfo
 *.tsbuildinfo
 .worktrees/
+
+# Playwright
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
