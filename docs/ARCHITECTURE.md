@@ -46,6 +46,9 @@ game_scores(id, reader_id, game_id, score, meta_json, created_at)
 points_ledger(id, reader_id, delta, reason, ref_type, ref_id, created_at)
    UNIQUE(reader_id, reason, ref_type, ref_id)             幂等
 achievements_unlocked(reader_id, achievement_id, unlocked_at)
+
+索引：game_scores(reader_id, game_id) 与 game_scores(game_id, score DESC)、
+points_ledger(reader_id)。SQLite 开启 WAL 与 foreign_keys（见 src/lib/db/index.ts）。
 ```
 
 **为什么正文单独成表**：单行 7000 字左右，按章读取，避免一次把 130 万字读进内存。

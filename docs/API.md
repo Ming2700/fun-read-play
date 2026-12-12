@@ -20,12 +20,13 @@ Base：`/api/v1`　格式：JSON　字符集：UTF-8
 |---|---|---|
 | `validation_error` | 422 | 请求体不符合 zod schema |
 | `no_reader` | 401 | 缺少或非法的 `x-reader-id` |
-
-> 需要身份的接口：`GET/POST /progress`、`POST /scores`、`GET /points`、`GET /achievements`（后者匿名可访问但无解锁数据）。
 | `not_found` | 404 | 资源不存在 |
 | `bad_index` | 422 | 章节序号不合法 |
 | `unknown_game` | 404 | 游戏未注册 |
 | `internal_error` | 500 | 服务端异常（不返回堆栈） |
+
+**需要身份的接口**：`GET /progress`、`POST /progress`、`POST /scores`、`GET /points`。
+`GET /achievements` 匿名可访问，但未带身份时只返回未解锁状态。
 
 **身份**
 
@@ -136,13 +137,17 @@ x-reader-id: r-<uuid>
 
 ```json
 // 请求
-{ "gameId": "2048", "score": 1200, "difficulty": "normal", "meta": { "tiles": 64 } }
+{ "gameId": "2048", "score": 1200, "difficulty": "normal",
+  "roundId": "9f1c2b7e-...", "meta": { "tiles": 64 } }
 
 // 响应
 { "ok": true, "data": { "saved": true, "earnedPoints": true, "balance": 34, "unlocked": [] } }
 ```
 
-校验：`score` 0–10,000,000 整数；`gameId` 必须在注册表中。
+校验：`score` 0–10,000,000 整数；`gameId` 必须在注册表中；
+`roundId` 为客户端**每局开始时生成**的 UUID，服务端以其为幂等键 —— 同一局重复上报只记一次积分。
+
+> 为什么不用时间戳：`gameId:timestamp` 永不去重，重复提交同一局即可无限刷分。
 
 ## GET /api/v1/points
 
@@ -173,7 +178,7 @@ x-reader-id: r-<uuid>
 | 事件 | 积分 | 幂等键 |
 |---|---|---|
 | 读完一章 | +5 | `reader + chapter.read + book:chapter:yyyy-mm-dd` |
-| 完成一局游戏 | `basePoints + min(30, ⌊score/100⌋×2)` | `reader + game.complete + gameId:timestamp` |
+| 完成一局游戏 | `basePoints + min(30, ⌊score/100⌋×2)` | `reader + game.complete + gameId:roundId` |
 
 积分只追加，不改余额；余额 = `SUM(delta)`。
 
