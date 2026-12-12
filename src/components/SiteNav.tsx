@@ -13,6 +13,7 @@ const links = [
   { href: '/leaderboard', label: '排行榜' },
   { href: '/search', label: '搜索' },
   { href: '/challenges', label: '挑战' },
+  { href: '/feedback', label: '反馈' },
   { href: '/profile', label: '我的' },
   { href: '/settings', label: '设置' }
 ];
