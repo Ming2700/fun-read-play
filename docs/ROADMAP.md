@@ -15,7 +15,7 @@
 | 审计事件（内容导入、flag 变更、管理操作） | 进行中 | `audit_log` 可查询 |
 | 配置分层与启动校验 | 进行中 | 缺关键 env 时启动即失败并给出可读提示 |
 | 预留接口（cache / notify / tasks / i18n / metrics） | 进行中 | 接口 + 内存/noop 实现 + 文档 |
-| Secret 扫描进 CI | 待开始 | 误提交密钥时 CI 阻断 |
+| Secret 扫描进 CI | ✅ 已完成 | 误提交密钥时 CI 阻断（`secrets` job + `.gitleaks.toml`） |
 
 ## 下一迭代：v0.3.0 · 质量与体验
 

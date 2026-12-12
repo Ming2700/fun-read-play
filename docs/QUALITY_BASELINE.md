@@ -25,7 +25,7 @@
 | CSRF | 无 Cookie 鉴权（匿名 header），写接口不接受跨站表单 |
 | 错误信息 | 5xx 不暴露堆栈/路径；4xx 才给可读信息 |
 | 敏感数据 | 日志三层脱敏；配置错误只输出键名 |
-| 密钥 | 不入库；`.env` 在 gitignore；CI 计划接 secret 扫描 |
+| 密钥 | 不入库；`.env` 在 gitignore；CI 已接 gitleaks（PR 区间扫描，失败阻断） |
 | 审计 | 内容导入、登录失败、配置变更落 `audit_log` |
 | 权限 | 当前全匿名；Phase 2 引入 RBAC 后每个写接口必须校验 |
 

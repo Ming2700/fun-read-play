@@ -21,8 +21,9 @@
     "db:seed": "tsx scripts/seed.ts",
     "content:verify": "tsx scripts/verify-content.ts",
     "audit:gate": "node scripts/audit-gate.mjs",
-    "format": "prettier --write .",
-    "perf:baseline": "node scripts/perf-baseline.mjs"
+"format": "prettier --write .",
+"perf:baseline": "node scripts/perf-baseline.mjs",
+"secret:scan": "bash scripts/secret-scan.sh"
   },
   "dependencies": {
     "next": "15.5.29",
