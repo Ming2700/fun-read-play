@@ -94,22 +94,27 @@ afterAll(() => {
   }
 });
 
+/** 迁移文件数：新增迁移时测试自动跟随，不再硬编码 */
+const MIGRATION_COUNT = fs
+  .readdirSync('src/lib/db/migrations')
+  .filter((f) => f.endsWith('.sql')).length;
+
 describe('迁移幂等', () => {
   it('连续执行两次迁移：第二次不报错且没有重复应用', () => {
     const first = applyMigrations(db);
-    expect(first.applied).toBe(1);
+    expect(first.applied).toBe(MIGRATION_COUNT);
 
     const second = applyMigrations(db);
     expect(second.applied).toBe(0);
   });
 
-  it('迁移四次后 schema_migrations 仍然只有 1 条记录', () => {
+  it('迁移四次后 schema_migrations 不重复记录', () => {
     for (let i = 0; i < 4; i += 1) applyMigrations(db);
 
     const rows = db.query<{ version: string; applied_at: string }>(
       'SELECT version, applied_at FROM schema_migrations'
     );
-    expect(rows).toHaveLength(1);
+    expect(rows).toHaveLength(MIGRATION_COUNT);
   });
 
   it('迁移记录写入正确版本号与可解析的时间戳', () => {
@@ -117,7 +122,7 @@ describe('迁移幂等', () => {
     const row = db.queryOne<{ version: string; applied_at: string }>(
       'SELECT version, applied_at FROM schema_migrations'
     );
-    expect(row?.version).toBe('001_init.sql');
+    expect(row?.version).toMatch(/^\d{3}_.+\.sql$/);
     expect(Number.isNaN(Date.parse(String(row?.applied_at)))).toBe(false);
   });
 });
