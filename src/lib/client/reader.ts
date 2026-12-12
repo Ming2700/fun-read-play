@@ -54,5 +54,6 @@ export const clientApi = {
   get: <T>(path: string) => request<T>(path, { method: 'GET' }),
   post: <T>(path: string, json: unknown) => request<T>(path, { method: 'POST', json }),
   delete: <T>(path: string) => request<T>(path, { method: 'DELETE' }),
-  put: <T>(path: string, json: unknown) => request<T>(path, { method: 'PUT', json })
+  put: <T>(path: string, json: unknown) => request<T>(path, { method: 'PUT', json }),
+  patch: <T>(path: string, json: unknown) => request<T>(path, { method: 'PATCH', json })
 };
