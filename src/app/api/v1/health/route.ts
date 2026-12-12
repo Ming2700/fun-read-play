@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { queryOne } from '@/lib/db';
 import { cache } from '@/lib/cache';
 import { logger, newRequestId } from '@/lib/logger';
-import { ok } from '@/lib/http';
+import { ok, rateLimit } from '@/lib/http';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -34,6 +34,7 @@ function checkDb(): DbCheck {
  *              同时回报缓存统计，用来判断章节读取是否真的命中缓存（见 docs/MODULES.md）
  */
 export async function GET(req: Request) {
+  // 健康检查不限流（反代可能高频探测）
   const url = new URL(req.url);
   const deep = url.searchParams.get('deep') === '1';
   const requestId = newRequestId();

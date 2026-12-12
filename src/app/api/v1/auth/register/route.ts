@@ -1,4 +1,4 @@
-import { ok, fromZod, guard } from '@/lib/http';
+import { ok, fromZod, guard, rateLimit } from '@/lib/http';
 import { z } from 'zod';
 import { register } from '@/modules/auth/service';
 
@@ -13,6 +13,9 @@ const schema = z.object({
 
 export async function POST(req: Request) {
   return guard(async () => {
+    const limited = rateLimit(req, 'write', 'register');
+    if (limited) return limited;
+
     const parsed = schema.safeParse(await req.json().catch(() => null));
     if (!parsed.success) return fromZod(parsed.error);
 
