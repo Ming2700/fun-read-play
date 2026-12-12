@@ -55,6 +55,7 @@ function SearchInner() {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="输入书名、作者或章节名"
+          aria-label="搜索关键词"
           className="flex-1 rounded-xl border border-[rgb(var(--line))] bg-[rgb(var(--surface))] px-3 py-2 text-sm"
         />
         <button className="rounded-xl bg-[rgb(var(--brand))] px-5 py-2 text-sm font-semibold text-white">

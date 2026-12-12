@@ -5,18 +5,20 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { authApi, clearSession, getSessionToken, type SessionUser } from '@/lib/client/auth';
 import { ThemeToggle } from './ThemeToggle';
+import { LocaleToggle } from './LocaleToggle';
+import { t } from '@/lib/i18n';
 
 const links = [
-  { href: '/', label: '首页' },
-  { href: '/games', label: '游戏' },
-  { href: '/read', label: '书架' },
-  { href: '/announcements', label: '公告' },
-  { href: '/leaderboard', label: '排行榜' },
-  { href: '/search', label: '搜索' },
-  { href: '/challenges', label: '挑战' },
-  { href: '/feedback', label: '反馈' },
-  { href: '/profile', label: '我的' },
-  { href: '/settings', label: '设置' }
+  { href: '/', label: t('nav.home') },
+  { href: '/games', label: t('nav.games') },
+  { href: '/read', label: t('nav.read') },
+  { href: '/announcements', label: t('nav.announcements') },
+  { href: '/leaderboard', label: t('nav.leaderboard') },
+  { href: '/search', label: t('nav.search') },
+  { href: '/challenges', label: t('nav.challenges') },
+  { href: '/feedback', label: t('nav.feedback') },
+  { href: '/profile', label: t('nav.profile') },
+  { href: '/settings', label: t('nav.settings') }
 ];
 
 export function SiteNav() {
@@ -76,6 +78,7 @@ export function SiteNav() {
           );
         })}
 
+        <LocaleToggle />
         <ThemeToggle />
 
         <Link

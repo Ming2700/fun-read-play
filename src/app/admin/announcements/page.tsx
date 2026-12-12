@@ -79,12 +79,14 @@ export default function AdminAnnouncementsPage() {
           value={form.title}
           onChange={(e) => setForm({ ...form, title: e.target.value })}
           placeholder="标题"
+          aria-label="公告标题"
           className="w-full rounded-xl border border-[rgb(var(--line))] bg-[rgb(var(--canvas))] px-3 py-2 text-sm"
         />
         <textarea
           value={form.body}
           onChange={(e) => setForm({ ...form, body: e.target.value })}
           placeholder="正文"
+          aria-label="公告正文"
           rows={4}
           className="w-full rounded-xl border border-[rgb(var(--line))] bg-[rgb(var(--canvas))] px-3 py-2 text-sm"
         />

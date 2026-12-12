@@ -24,7 +24,8 @@
     "format": "prettier --write .",
     "perf:baseline": "node scripts/perf-baseline.mjs",
     "secret:scan": "bash scripts/secret-scan.sh",
-    "load:test": "node scripts/load-test.mjs"
+    "load:test": "node scripts/load-test.mjs",
+    "a11y:audit": "node scripts/a11y-audit.mjs"
   },
   "dependencies": {
     "next": "15.5.29",

@@ -81,6 +81,7 @@ export default function AdminAuditPage() {
           value={keyword}
           onChange={(e) => setKeyword(e.target.value)}
           placeholder="搜索 actor / 目标 / 详情"
+          aria-label="搜索审计日志"
           className="flex-1 rounded-xl border border-[rgb(var(--line))] bg-[rgb(var(--surface))] px-3 py-1.5 text-sm"
         />
         <button
