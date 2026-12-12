@@ -261,6 +261,16 @@ export default function ProfilePage() {
         </div>
       </section>
       <section>
+        <h2 className="mb-3 text-lg font-bold">账号与数据</h2>
+        <Link
+          href="/me/account"
+          className="block rounded-2xl bg-[rgb(var(--surface))] px-4 py-3 text-sm hover:bg-[rgb(var(--canvas))]"
+        >
+          导出数据 / 删除账号 →
+        </Link>
+      </section>
+
+      <section>
         <h2 className="mb-3 text-lg font-bold">积分流水</h2>
         <div className="overflow-hidden rounded-2xl bg-[rgb(var(--surface))]">
           {(points?.history ?? []).map((h) => (
