@@ -2,6 +2,28 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.4.0] - 2026-12-12
+
+### 新增（Phase 2 账号与权限）
+- **账号体系**：users / sessions / reader_bind / login_attempts 四张表（#29）
+- **密码安全**：Node 内置 scrypt（N=16384,r=8,p=1），参数随哈希存储可升级；
+  `timingSafeEqual` 防时序攻击；强度校验（8 位 + 字母 + 数字）
+- **注册/登录/登出/会话/绑定**：5 个 API（#30），身份走 `x-session-token` 头（无 Cookie → 无 CSRF）
+- **登录限流**：5 次失败锁 10 分钟，用户名与 IP 双维度，成功即清零
+- **RBAC**：guest/user/editor/admin 四级 + 9 个权限点；`requirePermission` 实时查库，
+  降权与封禁立即生效（#31）
+- **审计查询接口**：`GET /api/v1/admin/audit`（需 `audit:read`）
+- **登录/注册页面** + 导航登录态（#32）
+- **匿名进度迁移**：`reader_bind` 关联，历史数据不动，登录后自动绑定
+
+### 安全
+- 密码不落明文（有测试断言）
+- 登录失败不区分「用户不存在」与「密码错」，避免用户枚举
+- 封禁账号会话立即失效
+
+### 测试
+249 个用例（新增 42 条：auth 24 + auth-api 12 + rbac 6）
+
 ## [0.3.0] - 2026-12-12
 
 ### 新增（Phase 1 质量加固）
