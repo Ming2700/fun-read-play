@@ -1,15 +1,39 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import './globals.css';
+import { SiteNav } from '@/components/SiteNav';
 
 export const metadata: Metadata = {
-  title: 'Fun Read Play',
-  description: '小游戏与公版古典小说阅读站'
+  title: 'Fun Read Play · 玩一局，读一章',
+  description: '小游戏与公版古典小说阅读站：2048、贪吃蛇、记忆翻牌，以及《西游记》《三国演义》全文。',
+  applicationName: 'Fun Read Play',
+  robots: { index: true, follow: true }
+};
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: '#f5f5f7'
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="zh-CN">
-      <body className="min-h-dvh">{children}</body>
+    <html lang="zh-CN" suppressHydrationWarning>
+      <body className="min-h-dvh">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-[rgb(var(--surface))] focus:px-3 focus:py-2 focus:shadow"
+        >
+          跳到主要内容
+        </a>
+        <SiteNav />
+        <main id="main" className="mx-auto w-full max-w-5xl px-4 pb-24 pt-6">
+          {children}
+        </main>
+        <footer className="border-t border-[rgb(var(--line))] py-6 text-center text-xs text-[rgb(var(--muted))]">
+          Fun Read Play · 内容均为公有领域作品 · 代码 MIT
+        </footer>
+      </body>
     </html>
   );
 }
