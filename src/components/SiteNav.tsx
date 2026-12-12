@@ -9,6 +9,7 @@ const links = [
   { href: '/', label: '首页' },
   { href: '/games', label: '游戏' },
   { href: '/read', label: '书架' },
+  { href: '/announcements', label: '公告' },
   { href: '/profile', label: '我的' }
 ];
 
