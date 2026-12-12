@@ -1,7 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { authApi, clearSession, getSessionToken, type SessionUser } from '@/lib/client/auth';
 
 const links = [
   { href: '/', label: '首页' },
@@ -12,6 +14,22 @@ const links = [
 
 export function SiteNav() {
   const pathname = usePathname();
+  const router = useRouter();
+  const [user, setUser] = useState<SessionUser | null>(null);
+
+  useEffect(() => {
+    if (!getSessionToken()) return;
+    authApi.me().then((r) => {
+      if (r.ok && r.data.user) setUser(r.data.user);
+    });
+  }, [pathname]);
+
+  async function handleLogout() {
+    await authApi.logout();
+    clearSession();
+    setUser(null);
+    router.push('/');
+  }
 
   return (
     <header className="sticky top-0 z-40 border-b border-[rgb(var(--line))] bg-[rgb(var(--canvas))]/85 backdrop-blur">
@@ -20,8 +38,9 @@ export function SiteNav() {
           <span aria-hidden className="text-lg">
             🎲
           </span>
-          <span>Fun Read Play</span>
+          <span className="hidden sm:inline">Fun Read Play</span>
         </Link>
+
         {links.map((l) => {
           const active = l.href === '/' ? pathname === '/' : pathname.startsWith(l.href);
           return (
@@ -39,6 +58,27 @@ export function SiteNav() {
             </Link>
           );
         })}
+
+        {user ? (
+          <span className="flex items-center gap-2">
+            <span className="hidden text-sm text-[rgb(var(--muted))] sm:inline">
+              {user.displayName || user.username}
+            </span>
+            <button
+              onClick={handleLogout}
+              className="rounded-full border border-[rgb(var(--line))] px-3 py-1.5 text-sm text-[rgb(var(--muted))]"
+            >
+              退出
+            </button>
+          </span>
+        ) : (
+          <Link
+            href="/login"
+            className="rounded-full bg-[rgb(var(--brand))] px-3 py-1.5 text-sm font-semibold text-white"
+          >
+            登录
+          </Link>
+        )}
       </nav>
     </header>
   );
