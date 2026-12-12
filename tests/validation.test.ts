@@ -89,11 +89,17 @@ describe('progressInputSchema', () => {
 });
 
 describe('scoreInputSchema', () => {
+  it('缺少 roundId 时拒绝（幂等键必填）', () => {
+    const out = scoreInputSchema.safeParse({ gameId: '2048', score: 100, difficulty: 'normal' });
+    expect(out.success).toBe(false);
+  });
+
   it('合法输入通过，meta 透传', () => {
     const out = scoreInputSchema.safeParse({
       gameId: '2048',
       score: 1200,
       difficulty: 'hard',
+      roundId: 'round-test-0001',
       meta: { tiles: 64 }
     });
     expect(out.success).toBe(true);
@@ -101,35 +107,42 @@ describe('scoreInputSchema', () => {
   });
 
   it('difficulty 缺省补 normal', () => {
-    const out = scoreInputSchema.safeParse({ gameId: '2048', score: 10 });
+    const out = scoreInputSchema.safeParse({ gameId: '2048',
+      roundId: 'round-test-0002', score: 10 });
     expect(out.success).toBe(true);
     expect(out.data).toMatchObject({ difficulty: 'normal' });
   });
 
   it('score 字符串数字被强转', () => {
-    const out = scoreInputSchema.safeParse({ gameId: '2048', score: '1200' });
+    const out = scoreInputSchema.safeParse({ gameId: '2048',
+      roundId: 'round-test-0002', score: '1200' });
     expect(out.success).toBe(true);
     expect(out.data).toMatchObject({ score: 1200 });
   });
 
   it('score=-1 被拒绝', () => {
-    expectFail(scoreInputSchema.safeParse({ gameId: '2048', score: -1 }), 'score');
+    expectFail(scoreInputSchema.safeParse({ gameId: '2048',
+      roundId: 'round-test-0002', score: -1 }), 'score');
   });
 
   it('score 超上限 10,000,000 被拒绝', () => {
-    expectFail(scoreInputSchema.safeParse({ gameId: '2048', score: 10_000_001 }), 'score');
+    expectFail(scoreInputSchema.safeParse({ gameId: '2048',
+      roundId: 'round-test-0002', score: 10_000_001 }), 'score');
   });
 
   it('score=10,000,000 边界通过', () => {
-    expect(scoreInputSchema.safeParse({ gameId: '2048', score: 10_000_000 }).success).toBe(true);
+    expect(scoreInputSchema.safeParse({ gameId: '2048',
+      roundId: 'round-test-0002', score: 10_000_000 }).success).toBe(true);
   });
 
   it('score 非整数被拒绝', () => {
-    expectFail(scoreInputSchema.safeParse({ gameId: '2048', score: 1.5 }), 'score');
+    expectFail(scoreInputSchema.safeParse({ gameId: '2048',
+      roundId: 'round-test-0002', score: 1.5 }), 'score');
   });
 
   it('difficulty 非枚举值被拒绝', () => {
-    expectFail(scoreInputSchema.safeParse({ gameId: '2048', score: 10, difficulty: 'insane' }), 'difficulty');
+    expectFail(scoreInputSchema.safeParse({ gameId: '2048',
+      roundId: 'round-test-0002', score: 10, difficulty: 'insane' }), 'difficulty');
   });
 
   it('缺少 gameId 被拒绝', () => {
@@ -141,6 +154,7 @@ describe('scoreInputSchema', () => {
   });
 
   it('meta 必须是对象（数组/字符串被拒绝）', () => {
-    expectFail(scoreInputSchema.safeParse({ gameId: '2048', score: 10, meta: 'nope' }), 'meta');
+    expectFail(scoreInputSchema.safeParse({ gameId: '2048',
+      roundId: 'round-test-0002', score: 10, meta: 'nope' }), 'meta');
   });
 });
