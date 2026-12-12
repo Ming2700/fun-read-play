@@ -1,0 +1,55 @@
+# 已完成归档
+
+> 只追加。已完成功能不再重做，只维护与回归。
+> 每项含：完成时间、PR、测试、文档、回归状态。
+
+## v0.2.0 · 系统层补齐（2026-12-12）
+
+| 功能 | PR | 测试 | 文档 | 回归 |
+|---|---|---|---|---|
+| 结构化日志（JSON/脱敏/requestId/慢请求） | #14 | 13 条 | OBSERVABILITY.md | ✅ |
+| 统一错误码 + 全局兜底 + 前端边界 | #15 | 12 条 | API.md / OBSERVABILITY.md | ✅ |
+| 健康检查 liveness/readiness | #16 | 4 条 | OBSERVABILITY.md | ✅ |
+| 审计事件（audit_log） | #17 | 5 条 | DATA.md / OBSERVABILITY.md | ✅ |
+| 配置管理（启动校验/敏感隔离） | #18 | 9 条 | CONFIGURATION.md | ✅ |
+| 缓存/通知/任务/i18n 抽象 | #19 | 11 条 | EXTENSIBILITY.md | ✅ |
+| 系统审计与路线图重排 | #13 | — | SYSTEM_GAPS / BACKLOG / ROADMAP | ✅ |
+| 架构文档 7 份 | #20 | — | MODULES / OBSERVABILITY / CONFIGURATION / DATA | ✅ |
+| 系统报告 + README 运维章节 | #21 | — | SYSTEM_REPORT.md | ✅ |
+
+**回归**：全新 clone，2 迁移、2 书 220 章、184 测试全绿、构建通过。
+
+## v0.1.0 · 业务 MVP（2026-12-12）
+
+| 功能 | PR | 测试 | 文档 | 回归 |
+|---|---|---|---|---|
+| 仓库骨架 + CI + 模板 | 1de9277 | smoke | CONTRIBUTING.md | ✅ |
+| 依赖安全（Next 15 / React 19 / 漏洞清零） | #1 #11 | audit-gate | SECURITY.md | ✅ |
+| 契约文档（PRD/架构/API/ADR） | #2 | contract.test | docs/API.md | ✅ |
+| 数据层 + 迁移 + 事件总线 | #3 | migration 7 条 | DATA.md | ✅ |
+| 积分账本 + 9 成就 + 匿名身份 | #4 | ledger 12 条 | ARCHITECTURE.md | ✅ |
+| 3 个游戏 + 注册表 | #6 | 41 条 | EXTENSIBILITY.md | ✅ |
+| 公版内容（西游记 100 回 / 三国 120 回） | #7 | content:verify | CONTENT_SOURCES.md | ✅ |
+| 阅读器 + 主题注册表 | #8 | 31 条 | MODULES.md | ✅ |
+| 页面 + 10 个 API 路由 | #10 | 集成验证 | API.md | ✅ |
+| QA 测试套件（契约/积分/迁移/文档一致性） | #9 #12 | 57 条 | — | ✅ |
+| 文档全套 | #5 | — | README / DEPLOY 等 | ✅ |
+
+**回归**：全新 clone，130 测试全绿，10 个页面 200，v0.1.0 tag + release。
+
+## 维护承诺
+
+以下功能已稳定，**不重做**，只接受：
+
+- 缺陷修复（fix/*）
+- 性能优化（不改变行为）
+- 测试补强
+- 文档修正
+
+| 功能 | 稳定版本 |
+|---|---|
+| 游戏逻辑与组件 | v0.1.0 |
+| 阅读仓储与阅读器 | v0.1.0 |
+| 积分账本幂等语义 | v0.1.0 |
+| 错误码与响应封套 | v0.2.0 |
+| 日志字段与脱敏规则 | v0.2.0 |
