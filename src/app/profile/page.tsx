@@ -7,6 +7,15 @@ import { clientApi, getReaderId } from '@/lib/client/reader';
 interface Achievement { id: string; title: string; description: string; icon: string; unlocked: boolean }
 interface PointsData { balance: number; history: { id: number; delta: number; reason: string; createdAt: string }[] }
 
+interface ScoreItem {
+  id: number;
+  gameId: string;
+  gameTitle: string;
+  score: number;
+  meta: Record<string, unknown> | null;
+  createdAt: string;
+}
+
 interface HistoryItem {
   bookId: string;
   bookTitle: string | null;
@@ -23,17 +32,20 @@ export default function ProfilePage() {
   const [points, setPoints] = useState<PointsData | null>(null);
   const [ach, setAch] = useState<{ achievements: Achievement[]; unlockedCount: number } | null>(null);
   const [history, setHistory] = useState<HistoryItem[] | null>(null);
+  const [scores, setScores] = useState<ScoreItem[] | null>(null);
 
   useEffect(() => {
     setReaderId(getReaderId());
     Promise.all([
       clientApi.get<PointsData>('/api/v1/points'),
       clientApi.get<{ achievements: Achievement[]; unlockedCount: number }>('/api/v1/achievements'),
-      clientApi.get<HistoryItem[]>('/api/v1/progress')
-    ]).then(([p, a, h]) => {
+      clientApi.get<HistoryItem[]>('/api/v1/progress'),
+      clientApi.get<ScoreItem[]>('/api/v1/scores')
+    ]).then(([p, a, h, sc]) => {
       if (p.ok) setPoints(p.data);
       if (a.ok) setAch(a.data);
       setHistory(h.ok ? h.data : []);
+      setScores(sc.ok ? sc.data : []);
     });
   }, []);
 
@@ -111,6 +123,42 @@ export default function ProfilePage() {
                   />
                 </div>
               </Link>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section>
+        <h2 className="mb-3 text-lg font-bold">游戏记录</h2>
+        {scores === null ? (
+          <div className="rounded-2xl bg-[rgb(var(--surface))] px-4 py-6 text-sm text-[rgb(var(--muted))]">
+            加载中…
+          </div>
+        ) : scores.length === 0 ? (
+          <div className="rounded-2xl bg-[rgb(var(--surface))] px-4 py-8 text-center">
+            <p className="text-sm text-[rgb(var(--muted))]">还没有游戏记录</p>
+            <Link
+              href="/games"
+              className="mt-3 inline-block rounded-full bg-[rgb(var(--brand))] px-4 py-1.5 text-sm font-semibold text-white"
+            >
+              去玩一局
+            </Link>
+          </div>
+        ) : (
+          <div className="overflow-hidden rounded-2xl bg-[rgb(var(--surface))]">
+            {scores.map((s) => (
+              <div
+                key={s.id}
+                className="flex items-center justify-between border-b border-[rgb(var(--line))] px-4 py-2.5 text-sm last:border-0"
+              >
+                <span className="text-[rgb(var(--muted))]">{s.gameTitle}</span>
+                <span className="flex items-center gap-3">
+                  <span className="font-medium tabular-nums">{s.score} 分</span>
+                  <span className="text-xs text-[rgb(var(--muted))]">
+                    {new Date(s.createdAt).toLocaleString('zh-CN', { hour12: false })}
+                  </span>
+                </span>
+              </div>
             ))}
           </div>
         )}

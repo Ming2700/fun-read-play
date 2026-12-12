@@ -8,8 +8,49 @@ import { evaluate, collectStats } from '@/modules/achievements/registry';
 import { rewardGame, balanceOf } from '@/modules/points/ledger';
 import { trackEvent } from '@/lib/analytics';
 
+import { query } from '@/lib/db';
+import { listGameMetas } from '@/modules/games/registry';
+
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+
+/**
+ * 我的游戏记录：最近 20 局，含游戏标题
+ * 与 POST 共用同一路径，GET 只读自己的数据
+ */
+export async function GET(req: Request) {
+  return guard(async () => {
+    const readerId = readerFromRequest(req);
+    if (!readerId) return fail('no_reader');
+
+    const rows = query<{
+      id: number;
+      game_id: string;
+      score: number;
+      meta_json: string | null;
+      created_at: string;
+    }>(
+      `SELECT id, game_id, score, meta_json, created_at
+         FROM game_scores
+        WHERE reader_id = ?
+        ORDER BY id DESC
+        LIMIT 20`,
+      [readerId]
+    );
+
+    const titles = new Map(listGameMetas().map((g) => [g.id, g.title]));
+    return ok(
+      rows.map((r) => ({
+        id: r.id,
+        gameId: r.game_id,
+        gameTitle: titles.get(r.game_id) ?? r.game_id,
+        score: r.score,
+        meta: r.meta_json ? JSON.parse(r.meta_json) : null,
+        createdAt: r.created_at
+      }))
+    );
+  }, { route: 'scores.list' });
+}
 
 export async function POST(req: Request) {
   return guard(async () => {
