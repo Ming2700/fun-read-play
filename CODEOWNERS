@@ -1,0 +1,11 @@
+# 共享文件的归属，避免多人同时改同一处
+/package.json                @architect
+/package-lock.json           @architect @devops
+/src/lib/db/migrations/      @backend
+/src/modules/games/          @frontend
+/src/modules/reading/        @backend @content
+/src/modules/points/         @backend
+/src/modules/achievements/   @backend
+/content/                    @content
+/docs/                       @docs
+/.github/workflows/          @devops

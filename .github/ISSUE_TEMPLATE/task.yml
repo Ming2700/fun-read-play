@@ -1,0 +1,29 @@
+name: 任务
+description: 一个可独立交付的小任务
+title: "[任务] "
+labels: ["task"]
+body:
+  - type: input
+    id: owner
+    attributes:
+      label: Owner
+      description: 唯一负责人角色（Orchestrator / Architect / Frontend / Backend / QA ...）
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: 目标与验收标准
+      description: 可验证的完成条件，避免"看起来做完了"
+    validations:
+      required: true
+  - type: input
+    id: branch
+    attributes:
+      label: 分支名
+      placeholder: feat/12-game-registry
+  - type: textarea
+    id: deps
+    attributes:
+      label: 依赖
+      description: 阻塞它的其他任务或契约 PR
