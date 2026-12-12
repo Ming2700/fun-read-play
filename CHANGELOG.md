@@ -5,9 +5,31 @@
 ## [Unreleased]
 
 ### 计划中
-- Next 15 + React 19 升级（消除 RSC DoS 豁免）
+- 缓存接入章节读取（接口已就绪）
 - Playwright E2E smoke
 - 全文搜索（FTS5）
+- Secret 扫描进 CI
+
+## [0.2.0] - 2026-12-12
+
+### 新增（系统层，无业务变更）
+- 结构化日志：单行 JSON、三层脱敏、requestId、慢请求 warn（13 测试）
+- 统一错误码 9 个 + `guard` 全局兜底 + 前端错误边界 + 客户端上报（12 测试）
+- 健康检查：liveness / readiness 双探针、版本号、DB 延迟（4 测试）
+- 审计事件：`audit_log` 表，内容导入留痕（5 测试）
+- 配置管理：zod 校验、启动 fail fast、敏感隔离（9 测试）
+- 四个抽象接口：缓存（内存实现）、通知（noop）、任务（同步）、国际化（11 测试）
+- 文档 7 份：MODULES / OBSERVABILITY / CONFIGURATION / DATA / SYSTEM_GAPS /
+  BACKLOG / SYSTEM_REPORT，并更新 SECURITY / EXTENSIBILITY / ARCHITECTURE
+
+### 变更
+- `fail()` 支持传错误码自动映射 HTTP 状态与用户文案（旧调用兼容）
+- 健康检查默认不查库，readiness 走 `?deep=1`
+- 生产环境强制 `DATABASE_FILE`
+
+### 修复
+- 迁移测试改为动态断言，新增迁移不再需要改测试
+- 清理 `src/lib/client/lib-client/` 冗余嵌套目录
 
 ## [0.1.0] - 待发布
 
