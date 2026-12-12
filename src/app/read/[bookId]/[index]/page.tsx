@@ -4,6 +4,25 @@ import Reader from '@/components/reading/Reader';
 
 export const dynamic = 'force-dynamic';
 
+export async function generateMetadata({
+  params
+}: {
+  params: Promise<{ bookId: string; index: string }>;
+}) {
+  const { bookId, index } = await params;
+  const book = getBook(bookId);
+  const chapter = getChapter(bookId, Number(index));
+  if (!book || !chapter) return { title: '章节未找到' };
+  const title = `${chapter.title} · ${book.title}`;
+  const description = `${book.title}${chapter.title}在线读，${book.author}著。共 ${book.chapterCount} 回。`;
+  return {
+    title,
+    description,
+    openGraph: { title, description, type: 'article' },
+    twitter: { card: 'summary', title, description }
+  };
+}
+
 export default async function ChapterPage({
   params
 }: {
