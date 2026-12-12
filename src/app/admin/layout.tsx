@@ -10,6 +10,7 @@ const NAV = [
   { href: '/admin/content', label: '内容管理', icon: '📚' },
   { href: '/admin/users', label: '用户管理', icon: '👥' },
   { href: '/admin/announcements', label: '公告管理', icon: '📢' },
+  { href: '/admin/feedback', label: '反馈管理', icon: '💬' },
   { href: '/admin/audit', label: '审计日志', icon: '🧾' },
   { href: '/admin/config', label: '配置与开关', icon: '⚙️' }
 ];
