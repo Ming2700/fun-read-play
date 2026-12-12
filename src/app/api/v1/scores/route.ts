@@ -1,4 +1,4 @@
-import { ok, fail, fromZod, guard } from '@/lib/http';
+import { ok, fail, fromZod, guard, rateLimit } from '@/lib/http';
 import { scoreInputSchema } from '@/lib/validation';
 import { exec } from '@/lib/db';
 import { readerFromRequest } from '@/modules/users/identity';
@@ -56,6 +56,9 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   return guard(async () => {
+    const limited = rateLimit(req, 'write', 'scores');
+    if (limited) return limited;
+
     const readerId = readerFromRequest(req);
     if (!readerId) return fail('缺少或非法的读者标识', 401, 'no_reader');
 

@@ -1,4 +1,4 @@
-import { ok, fail, fromZod, guard } from '@/lib/http';
+import { ok, fail, fromZod, guard, rateLimit } from '@/lib/http';
 import { progressInputSchema } from '@/lib/validation';
 import { exec, query } from '@/lib/db';
 import { readerFromRequest } from '@/modules/users/identity';
@@ -58,6 +58,9 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   return guard(async () => {
+    const limited = rateLimit(req, 'write', 'progress');
+    if (limited) return limited;
+
     const readerId = readerFromRequest(req);
     if (!readerId) return fail('缺少或非法的读者标识', 401, 'no_reader');
 

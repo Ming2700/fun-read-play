@@ -1,4 +1,4 @@
-import { ok, fail, fromZod, guard } from '@/lib/http';
+import { ok, fail, fromZod, guard, rateLimit } from '@/lib/http';
 import { z } from 'zod';
 import { flags } from '@/lib/flags';
 import { readerFromRequest } from '@/modules/users/identity';
@@ -17,6 +17,9 @@ const schema = z.object({
 /** 提交反馈（flag comments 控制） */
 export async function POST(req: Request) {
   return guard(async () => {
+    const limited = rateLimit(req, 'write', 'feedback');
+    if (limited) return limited;
+
     if (!flags.isOn('comments')) return fail('not_found');
 
     const readerId = readerFromRequest(req);

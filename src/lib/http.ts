@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import type { ZodError } from 'zod';
 import { logger, newRequestId } from './logger';
 import { ERROR_CODES, statusOf, toAppError, userMessageOf, type ErrorCode } from './errors';
+import { check as rateCheck, clientIp } from './rate-limit';
 
 /** 慢请求阈值：超过即以 warn 级别记录，便于排查性能退化 */
 const SLOW_MS = Number(process.env.SLOW_REQUEST_MS || 500);
@@ -56,6 +57,39 @@ export function fromZod(err: ZodError): NextResponse<ApiErr> {
 /** 统一的 404 */
 export function notFound(message = '资源不存在'): NextResponse<ApiErr> {
   return fail(message, 404, 'not_found');
+}
+
+/**
+ * 限流检查：在路由处理函数开头显式调用
+ *
+ *   const limited = rateLimit(req, 'write', 'scores');
+ *   if (limited) return limited;
+ *
+ * 返回 null 表示放行，返回 NextResponse 表示应直接返回该响应（429）。
+ */
+export function rateLimit(
+  req: Request,
+  kind: 'read' | 'write' = 'read',
+  action?: string
+): NextResponse<ApiErr> | null {
+  const ip = clientIp(req);
+  const key = action ? `ip:${ip}:${action}` : `ip:${ip}:${kind}`;
+  const verdict = rateCheck(key, kind);
+  if (verdict.allowed) return null;
+
+  return NextResponse.json(
+    {
+      ok: false as const,
+      error: {
+        code: ERROR_CODES.RATE_LIMITED,
+        message: userMessageOf(ERROR_CODES.RATE_LIMITED)
+      }
+    },
+    {
+      status: 429,
+      headers: { 'retry-after': String(Math.ceil(verdict.retryAfterMs / 1000)) }
+    }
+  );
 }
 
 /**
