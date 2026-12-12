@@ -22,6 +22,7 @@ export const progressInputSchema = z.object({
 
 export const scoreInputSchema = z.object({
   gameId: z.string().min(1).max(64),
+  roundId: z.string().min(8).max(64),
   score: z.coerce.number().int().min(0).max(10_000_000),
   difficulty: z.enum(['easy', 'normal', 'hard']).default('normal'),
   meta: z.record(z.string(), z.unknown()).optional()

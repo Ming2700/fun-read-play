@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { getBook, getChapter } from '@/modules/reading/repository';
-import { Reader } from '@/components/reading/Reader';
+import Reader from '@/components/reading/Reader';
 
 export const dynamic = 'force-dynamic';
 
