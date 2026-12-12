@@ -19,7 +19,8 @@ export type AuditAction =
   | 'flag.toggle'
   | 'admin.login'
   | 'admin.login_failed'
-  | 'config.change';
+  | 'config.change'
+  | 'client.error';
 
 export interface AuditInput {
   action: AuditAction;
