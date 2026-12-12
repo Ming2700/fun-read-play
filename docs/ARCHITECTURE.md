@@ -117,6 +117,30 @@ flag：`admin_import`，默认关闭。
 | 章节切换 | < 100ms | 单章 SELECT，索引命中 |
 | 构建产物 | < 5MB | 约 2.3MB |
 
+## 横切层（v0.2.0 补齐）
+
+| 能力 | 实现 | 说明 |
+|---|---|---|
+| 日志 | `lib/logger.ts` | 单行 JSON、脱敏、requestId、慢请求 |
+| 错误 | `lib/errors.ts` + `app/error.tsx` | 错误码映射、5xx 不暴露、前端边界 |
+| 健康 | `api/v1/health` | liveness / readiness 双探针 |
+| 审计 | `lib/audit.ts` + `audit_log` 表 | 只追加，导入/配置/登录留痕 |
+| 配置 | `lib/config.ts` + `instrumentation.ts` | 启动校验、敏感隔离 |
+| 缓存 | `lib/cache.ts` | 接口 + 内存实现 |
+| 任务 | `lib/tasks.ts` | 接口 + 同步执行 |
+| 通知 | `lib/notify.ts` | 接口 + noop |
+| 国际化 | `lib/i18n.ts` | 词典 + t() |
+
+运行时序（一次 API 请求）：
+
+```
+请求 → guard() 生成 requestId
+     → 业务 handler（读 DB / 模块）
+     → 响应头写入 x-request-id
+     → 记录 request / slow request 日志
+异常 → toAppError() 收敛 → 4xx 暴露 / 5xx 通用 → 记录 error 日志
+```
+
 ## 部署形态
 
 - 单实例 Node + SQLite（WAL），适合个人/小站

@@ -243,3 +243,73 @@ MVP 不建后台页面，避免空壳；内容用脚本导入已够用。
 
 接口设计成 `searchBooks(q) / searchChapters(q)`（`modules/reading/repository.ts`），
 MVP 只实现前者，后者留空函数并标注 TODO。
+
+---
+
+## 13. 新增日志字段
+
+直接传即可，无需改 logger：
+
+```ts
+logger.child({ module: 'reading' }).info('chapter loaded', {
+  bookId, chapterIdx, durationMs, cacheHit: false
+});
+```
+
+字段会自动脱敏并进入 JSON。若要固化字段（便于日志平台建索引），在
+`docs/OBSERVABILITY.md` 的字段表里登记。
+
+## 14. 新增指标
+
+当前未暴露 `/metrics`。接入步骤：
+
+1. 新建 `src/app/api/metrics/route.ts`，输出 Prometheus 文本
+2. 数据源：`cache.stats()`、logger 环形缓冲、DB 查询计数
+3. 在 `docs/OBSERVABILITY.md` 的指标表登记
+
+## 15. 新增后台任务
+
+```ts
+import { registerTask, runner } from '@/lib/tasks';
+
+registerTask('content.import', async (payload) => {
+  // 实现
+  return { imported: 2 };
+});
+
+await runner.run('content.import', { dir: 'content/books' });
+```
+
+MVP 同步执行；换队列时只改 `runner` 实现。
+
+## 16. 接入缓存
+
+```ts
+import { cache } from '@/lib/cache';
+
+const hit = cache.get<Chapter>(`chapter:${bookId}:${idx}`);
+if (hit) return hit;
+const chapter = loadFromDb(bookId, idx);
+cache.set(`chapter:${bookId}:${idx}`, chapter, 5 * 60_000);
+return chapter;
+```
+
+换 Redis：实现 `CacheStore` 接口后替换 `cache` 单例。
+
+## 17. 记录审计事件
+
+```ts
+import { record } from '@/lib/audit';
+
+record({
+  action: 'content.import',
+  actor: 'admin:1',
+  targetType: 'books',
+  targetId: 'xiyouji',
+  result: 'ok',
+  detail: { chapters: 100 },
+  requestId
+});
+```
+
+新增 action 时同步扩展 `AuditAction` 联合类型。
