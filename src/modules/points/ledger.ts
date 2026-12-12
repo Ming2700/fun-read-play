@@ -96,14 +96,26 @@ export function rewardChapterRead(readerId: string, bookId: string, chapterIdx: 
   });
 }
 
-/** 游戏结算奖励：基础分 + 难度系数，单局同一时间戳幂等 */
-export function rewardGame(readerId: string, gameId: string, score: number, basePoints: number): boolean {
+/**
+ * 游戏结算奖励：基础分 + 得分加成。
+ *
+ * 幂等键用客户端每局生成的 roundId —— 早前用 `Date.now()` 会导致同一局
+ * 重复上报永远不去重，可无限刷分（Reviewer B2）。
+ */
+export function rewardGame(
+  readerId: string,
+  gameId: string,
+  score: number,
+  basePoints: number,
+  roundId: string
+): boolean {
+  if (!roundId) return false;
   const bonus = Math.min(30, Math.floor(score / 100) * 2);
   return earn({
     readerId,
     delta: basePoints + bonus,
     reason: 'game.complete',
     refType: 'game',
-    refId: `${gameId}:${Date.now()}`
+    refId: `${gameId}:${roundId}`
   });
 }
