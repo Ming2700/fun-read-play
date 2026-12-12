@@ -7,6 +7,7 @@
  */
 import { exec, query, queryOne } from '@/lib/db';
 import { emit } from '@/lib/events/bus';
+import { pushNotification } from '@/modules/notifications/repository';
 
 export interface AchievementContext {
   readerId: string;
@@ -64,6 +65,21 @@ function unlock(readerId: string, achievementId: string): boolean {
     new Date().toISOString()
   ]);
   emit({ type: 'achievement.unlocked', achievementId, readerId });
+
+  // 解锁即发站内通知（失败不影响解锁本身）
+  try {
+    const def = defs.get(achievementId);
+    pushNotification({
+      readerId,
+      kind: 'achievement',
+      title: `解锁成就：${def?.title ?? achievementId}`,
+      body: def?.description,
+      link: '/profile'
+    });
+  } catch {
+    /* 通知失败不阻断 */
+  }
+
   return true;
 }
 

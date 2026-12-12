@@ -16,11 +16,21 @@ export function SiteNav() {
   const pathname = usePathname();
   const router = useRouter();
   const [user, setUser] = useState<SessionUser | null>(null);
+  const [unread, setUnread] = useState(0);
 
   useEffect(() => {
     if (!getSessionToken()) return;
     authApi.me().then((r) => {
       if (r.ok && r.data.user) setUser(r.data.user);
+    });
+  }, [pathname]);
+
+  // 未读数：每次路由变化刷新（轻量轮询的替代方案）
+  useEffect(() => {
+    import('@/lib/client/reader').then(({ clientApi }) => {
+      clientApi.get<{ unread: number }>('/api/v1/notifications?unread=1').then((r) => {
+        if (r.ok) setUnread(r.data.unread);
+      });
     });
   }, [pathname]);
 
@@ -58,6 +68,19 @@ export function SiteNav() {
             </Link>
           );
         })}
+
+        <Link
+          href="/notifications"
+          aria-label="通知"
+          className="relative rounded-full px-2 py-1.5 text-sm text-[rgb(var(--muted))] hover:bg-[rgb(var(--surface))]"
+        >
+          🔔
+          {unread > 0 && (
+            <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[rgb(var(--brand))] px-1 text-[10px] font-bold text-white">
+              {unread > 99 ? '99+' : unread}
+            </span>
+          )}
+        </Link>
 
         {user ? (
           <span className="flex items-center gap-2">
