@@ -12,6 +12,7 @@ const links = [
   { href: '/announcements', label: '公告' },
   { href: '/leaderboard', label: '排行榜' },
   { href: '/search', label: '搜索' },
+  { href: '/challenges', label: '挑战' },
   { href: '/profile', label: '我的' },
   { href: '/settings', label: '设置' }
 ];
