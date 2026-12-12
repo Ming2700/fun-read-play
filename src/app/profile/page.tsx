@@ -7,6 +7,24 @@ import { clientApi, getReaderId } from '@/lib/client/reader';
 interface Achievement { id: string; title: string; description: string; icon: string; unlocked: boolean }
 interface PointsData { balance: number; history: { id: number; delta: number; reason: string; createdAt: string }[] }
 
+interface FavoriteItem {
+  bookId: string;
+  bookTitle: string | null;
+  author: string | null;
+  chapterCount: number | null;
+  createdAt: string;
+}
+
+interface BookmarkItem {
+  id: number;
+  bookId: string;
+  bookTitle: string | null;
+  chapterIdx: number;
+  chapterTitle: string | null;
+  note: string | null;
+  createdAt: string;
+}
+
 interface ScoreItem {
   id: number;
   gameId: string;
@@ -33,6 +51,8 @@ export default function ProfilePage() {
   const [ach, setAch] = useState<{ achievements: Achievement[]; unlockedCount: number } | null>(null);
   const [history, setHistory] = useState<HistoryItem[] | null>(null);
   const [scores, setScores] = useState<ScoreItem[] | null>(null);
+  const [favorites, setFavorites] = useState<FavoriteItem[] | null>(null);
+  const [bookmarks, setBookmarks] = useState<BookmarkItem[] | null>(null);
 
   useEffect(() => {
     setReaderId(getReaderId());
@@ -40,12 +60,16 @@ export default function ProfilePage() {
       clientApi.get<PointsData>('/api/v1/points'),
       clientApi.get<{ achievements: Achievement[]; unlockedCount: number }>('/api/v1/achievements'),
       clientApi.get<HistoryItem[]>('/api/v1/progress'),
-      clientApi.get<ScoreItem[]>('/api/v1/scores')
-    ]).then(([p, a, h, sc]) => {
+      clientApi.get<ScoreItem[]>('/api/v1/scores'),
+      clientApi.get<FavoriteItem[]>('/api/v1/favorites'),
+      clientApi.get<BookmarkItem[]>('/api/v1/bookmarks')
+    ]).then(([p, a, h, sc, fv, bm]) => {
       if (p.ok) setPoints(p.data);
       if (a.ok) setAch(a.data);
       setHistory(h.ok ? h.data : []);
       setScores(sc.ok ? sc.data : []);
+      setFavorites(fv.ok ? fv.data : []);
+      setBookmarks(bm.ok ? bm.data : []);
     });
   }, []);
 
@@ -122,6 +146,63 @@ export default function ProfilePage() {
                     style={{ width: `${Math.max(4, Math.round(h.percent * 100))}%` }}
                   />
                 </div>
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section>
+        <h2 className="mb-3 text-lg font-bold">我的收藏</h2>
+        {favorites === null ? (
+          <div className="rounded-2xl bg-[rgb(var(--surface))] px-4 py-6 text-sm text-[rgb(var(--muted))]">
+            加载中…
+          </div>
+        ) : favorites.length === 0 ? (
+          <div className="rounded-2xl bg-[rgb(var(--surface))] px-4 py-6 text-center text-sm text-[rgb(var(--muted))]">
+            还没有收藏，去书籍目录点「☆ 收藏」
+          </div>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2">
+            {favorites.map((f) => (
+              <Link
+                key={f.bookId}
+                href={`/read/${f.bookId}`}
+                className="rounded-2xl bg-[rgb(var(--surface))] p-4 hover:bg-[rgb(var(--canvas))]"
+              >
+                <p className="font-medium">{f.bookTitle ?? f.bookId}</p>
+                <p className="mt-0.5 text-xs text-[rgb(var(--muted))]">
+                  {f.author}
+                  {f.chapterCount ? ` · ${f.chapterCount} 回` : ''}
+                </p>
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section>
+        <h2 className="mb-3 text-lg font-bold">书签</h2>
+        {bookmarks === null ? (
+          <div className="rounded-2xl bg-[rgb(var(--surface))] px-4 py-6 text-sm text-[rgb(var(--muted))]">
+            加载中…
+          </div>
+        ) : bookmarks.length === 0 ? (
+          <div className="rounded-2xl bg-[rgb(var(--surface))] px-4 py-6 text-center text-sm text-[rgb(var(--muted))]">
+            还没有书签，阅读时点「🔖 加书签」
+          </div>
+        ) : (
+          <div className="overflow-hidden rounded-2xl bg-[rgb(var(--surface))]">
+            {bookmarks.map((b) => (
+              <Link
+                key={b.id}
+                href={`/read/${b.bookId}/${b.chapterIdx}`}
+                className="block border-b border-[rgb(var(--line))] px-4 py-2.5 text-sm last:border-0 hover:bg-[rgb(var(--canvas))]"
+              >
+                <span className="text-[rgb(var(--muted))]">{b.bookTitle ?? b.bookId}</span>
+                <span className="mx-1.5 text-[rgb(var(--line))]">·</span>
+                <span>{b.chapterTitle ?? `第 ${b.chapterIdx} 回`}</span>
+                {b.note && <span className="ml-2 text-xs text-[rgb(var(--muted))]">（{b.note}）</span>}
               </Link>
             ))}
           </div>
