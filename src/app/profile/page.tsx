@@ -1,24 +1,39 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { clientApi, getReaderId } from '@/lib/client/reader';
 
 interface Achievement { id: string; title: string; description: string; icon: string; unlocked: boolean }
 interface PointsData { balance: number; history: { id: number; delta: number; reason: string; createdAt: string }[] }
 
+interface HistoryItem {
+  bookId: string;
+  bookTitle: string | null;
+  author: string | null;
+  chapterIdx: number;
+  chapterTitle: string | null;
+  totalChapters: number | null;
+  percent: number;
+  updatedAt: string;
+}
+
 export default function ProfilePage() {
   const [readerId, setReaderId] = useState('');
   const [points, setPoints] = useState<PointsData | null>(null);
   const [ach, setAch] = useState<{ achievements: Achievement[]; unlockedCount: number } | null>(null);
+  const [history, setHistory] = useState<HistoryItem[] | null>(null);
 
   useEffect(() => {
     setReaderId(getReaderId());
     Promise.all([
       clientApi.get<PointsData>('/api/v1/points'),
-      clientApi.get<{ achievements: Achievement[]; unlockedCount: number }>('/api/v1/achievements')
-    ]).then(([p, a]) => {
+      clientApi.get<{ achievements: Achievement[]; unlockedCount: number }>('/api/v1/achievements'),
+      clientApi.get<HistoryItem[]>('/api/v1/progress')
+    ]).then(([p, a, h]) => {
       if (p.ok) setPoints(p.data);
       if (a.ok) setAch(a.data);
+      setHistory(h.ok ? h.data : []);
     });
   }, []);
 
@@ -48,6 +63,59 @@ export default function ProfilePage() {
           </div>
         </div>
       </section>
+      <section>
+        <h2 className="mb-3 text-lg font-bold">阅读历史</h2>
+        {history === null ? (
+          <div className="rounded-2xl bg-[rgb(var(--surface))] px-4 py-6 text-sm text-[rgb(var(--muted))]">
+            加载中…
+          </div>
+        ) : history.length === 0 ? (
+          <div className="rounded-2xl bg-[rgb(var(--surface))] px-4 py-8 text-center">
+            <p className="text-sm text-[rgb(var(--muted))]">还没有阅读记录</p>
+            <Link
+              href="/read"
+              className="mt-3 inline-block rounded-full bg-[rgb(var(--brand))] px-4 py-1.5 text-sm font-semibold text-white"
+            >
+              去书架挑一本
+            </Link>
+          </div>
+        ) : (
+          <div className="overflow-hidden rounded-2xl bg-[rgb(var(--surface))]">
+            {history.map((h) => (
+              <Link
+                key={h.bookId}
+                href={`/read/${h.bookId}/${h.chapterIdx}`}
+                className="block border-b border-[rgb(var(--line))] px-4 py-3 last:border-0 hover:bg-[rgb(var(--canvas))]"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium">
+                      {h.bookTitle ?? h.bookId}
+                      <span className="ml-1.5 text-xs font-normal text-[rgb(var(--muted))]">
+                        {h.author}
+                      </span>
+                    </p>
+                    <p className="mt-0.5 truncate text-xs text-[rgb(var(--muted))]">
+                      {h.chapterTitle ?? `第 ${h.chapterIdx} 回`}
+                      {h.totalChapters ? ` · 共 ${h.totalChapters} 回` : ''}
+                    </p>
+                  </div>
+                  <span className="flex-none text-xs text-[rgb(var(--muted))]">
+                    {Math.round(h.percent * 100)}%
+                  </span>
+                </div>
+                <div className="mt-2 h-1 overflow-hidden rounded-full bg-[rgb(var(--line))]">
+                  <div
+                    className="h-full rounded-full bg-[rgb(var(--brand))]"
+                    style={{ width: `${Math.max(4, Math.round(h.percent * 100))}%` }}
+                  />
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
+
       <section>
         <h2 className="mb-3 text-lg font-bold">成就</h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
