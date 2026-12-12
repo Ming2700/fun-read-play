@@ -20,5 +20,5 @@ export async function GET(req: Request) {
       unlockedCount: unlocked.size,
       stats: readerId ? collectStats(readerId) : null
     });
-  });
+  }, { route: 'achievements' });
 }

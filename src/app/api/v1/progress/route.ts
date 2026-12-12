@@ -96,5 +96,5 @@ export async function POST(req: Request) {
       earnedPoints: earned,
       unlocked: unlocked.map((a) => ({ id: a.id, title: a.title, icon: a.icon }))
     });
-  });
+  }, { route: 'progress' });
 }

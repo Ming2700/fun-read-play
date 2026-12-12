@@ -3,6 +3,7 @@ import type { ZodError } from 'zod';
 import { logger, newRequestId } from './logger';
 import { ERROR_CODES, statusOf, toAppError, userMessageOf, type ErrorCode } from './errors';
 import { check as rateCheck, clientIp } from './rate-limit';
+import { metrics } from './metrics';
 
 /** 慢请求阈值：超过即以 warn 级别记录，便于排查性能退化 */
 const SLOW_MS = Number(process.env.SLOW_REQUEST_MS || 500);
@@ -77,6 +78,8 @@ export function rateLimit(
   const verdict = rateCheck(key, kind);
   if (verdict.allowed) return null;
 
+  metrics.rateLimited(action ?? kind);
+
   return NextResponse.json(
     {
       ok: false as const,
@@ -110,6 +113,7 @@ export async function guard(
   try {
     const res = await fn();
     const durationMs = Date.now() - started;
+    metrics.httpRequest(meta.route ?? 'unknown', res.status, durationMs);
     const fields = { status: res.status, durationMs };
     if (durationMs > SLOW_MS) log.warn('slow request', fields);
     else log.info('request', fields);
@@ -119,6 +123,7 @@ export async function guard(
   } catch (e) {
     const durationMs = Date.now() - started;
     const appErr = toAppError(e);
+    metrics.httpRequest(meta.route ?? 'unknown', appErr.status, durationMs);
     log.error('unhandled error', { durationMs, code: appErr.code, err: e });
 
     const res = NextResponse.json(

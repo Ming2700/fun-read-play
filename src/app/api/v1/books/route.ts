@@ -5,5 +5,5 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  return guard(async () => ok(listBooks()));
+  return guard(async () => ok(listBooks()), { route: 'books' });
 }
