@@ -40,6 +40,8 @@ npm run build && npm start
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript 严格检查 |
 | `npm test` | Vitest 单元测试 |
+| `npm run test:e2e` | Playwright E2E（主链路：首页 → 游戏 → 阅读 → 积分） |
+| `npm run test:e2e:ui` | Playwright UI 模式（调试用） |
 | `npm run db:migrate` | 执行迁移（幂等） |
 | `npm run db:seed` | 导入书籍内容（幂等，含完整性校验） |
 | `npm run content:verify` | 检查章节数、缺失章节、字数一致性 |
