@@ -80,6 +80,40 @@ docs/                       PRD、架构、契约、ADR、扩展点、任务板
 | [CONTRIBUTING.md](CONTRIBUTING.md) | 分支模型、提交规范、PR 流程 |
 | [SECURITY.md](SECURITY.md) | 安全策略与报告方式 |
 
+## 运维与排查
+
+```bash
+# 健康检查：存活（不查库）
+curl -s http://localhost:3000/api/v1/health
+# 就绪（查库，失败 503）
+curl -s 'http://localhost:3000/api/v1/health?deep=1'
+
+# 看日志（JSON 单行）
+journalctl -u fun-read-play -f | jq -r '.level + " " + .msg'
+# 只看错误
+journalctl -u fun-read-play | grep '"level":"error"' | tail
+
+# 慢请求
+journalctl -u fun-read-play | grep '"msg":"slow request"' | tail
+
+# 审计记录
+sqlite3 data/app.db "select action,actor,result,created_at from audit_log order by id desc limit 10"
+```
+
+日志字段、脱敏规则、排查手册见 [docs/OBSERVABILITY.md](docs/OBSERVABILITY.md)。
+
+## 文档索引补充
+
+| 文档 | 内容 |
+|---|---|
+| [docs/MODULES.md](docs/MODULES.md) | 每个模块的职责/依赖/Owner/测试位置 |
+| [docs/OBSERVABILITY.md](docs/OBSERVABILITY.md) | 日志规范、错误码、健康检查、排查手册 |
+| [docs/CONFIGURATION.md](docs/CONFIGURATION.md) | 环境变量、敏感隔离、feature flag |
+| [docs/DATA.md](docs/DATA.md) | 数据模型、迁移、备份恢复、保留策略 |
+| [docs/SYSTEM_GAPS.md](docs/SYSTEM_GAPS.md) | 能力缺口审计 |
+| [docs/BACKLOG.md](docs/BACKLOG.md) | 待办清单（四分类） |
+| [docs/SYSTEM_REPORT.md](docs/SYSTEM_REPORT.md) | 本迭代系统补齐报告 |
+
 ## 内容合规
 
 站内两本书均为**公有领域**作品，作者逝世远超版权保护期：
