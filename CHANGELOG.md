@@ -2,6 +2,24 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.9.0] - 2026-12-12
+
+### 新增（Phase 7 体验升级）
+- **设计系统**：Button（4 变体/3 尺寸/loading）、Card、Input/Field、Badge、三态组件；
+  全部走 CSS 变量，统一 focus-visible 焦点环（#58）
+- **暗色模式**：日间/暗色/跟随系统三态，localStorage 持久化，
+  首屏内联脚本防白屏闪烁，与阅读器 sepia 互斥（#58）
+- **三态组件**：Loading（role=status + aria-live）/ Empty（带引导）/ ErrorState（role=alert + 重试）/ SkeletonList（#58）
+- **PWA**：manifest + Service Worker（API 不缓存、静态资源缓存优先、导航失败回离线页）+ 离线页（#58）
+- **无障碍**：\`npm run a11y:audit\` 静态检查 5 类规则，首跑 18 处问题已全部修复至 0（#59）
+- **i18n**：22 条词典，中英切换 UI，导航改用 \`t()\`（#59）
+
+### 修复
+- 无障碍审计脚本用行号当字符偏移导致 18 个误报，改为行切片后准确
+
+### 测试
+412 个用例（新增 19 条）
+
 ## [0.8.0] - 2026-12-12
 
 ### 新增（Phase 6 对外开放）
