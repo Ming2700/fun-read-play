@@ -2,6 +2,25 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.0.0] - 2026-12-12
+
+### 新增（Phase 8 运维成熟）
+- **Prometheus 指标**：零依赖实现 counter/gauge/histogram，10 个指标，
+  \`GET /api/metrics\` 支持 token 保护；24 个路由全部标注 route 标签（#61）
+- **告警规则**：6 条 Prometheus 规则（宕机/错误率/慢请求/限流风暴/缓存/磁盘）+
+  企业微信通知接口示例 + 分级响应时限（#61）
+- **备份恢复**：\`npm run db:backup\` / \`db:restore\`，在线安全备份 + 校验 + 轮转；
+  **实跑演练通过**（删数据后完整找回）（#62）
+- **回滚流程**：四层级（开关/代码/数据/整体）+ 迁移只前进原则 + 灰度策略（#62）
+- **SLA 文档**：SLO 目标 + 日/周/月巡检命令 + 故障处理流程（#62）
+- **安全巡检**：\`npm run security:check\` 7 项检查（#62）
+
+### 全项目里程碑
+**v1.0.0 = 八个阶段全部完成**。详见 \`docs/PROJECT_REPORT.md\`。
+
+### 测试
+431 个用例（新增 19 条）
+
 ## [0.9.0] - 2026-12-12
 
 ### 新增（Phase 7 体验升级）
