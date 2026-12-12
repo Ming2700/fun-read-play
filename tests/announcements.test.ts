@@ -133,3 +133,67 @@ describe('公告 API', () => {
     expect(res.status).toBe(422);
   });
 });
+
+describe('公告管理 API（PATCH/DELETE）', () => {
+  it('PATCH 改标题与置顶', async () => {
+    const token = makeEditor();
+    const id = repo.create({ title: '待改', body: 'x' });
+    const item = await import('../src/app/api/v1/admin/announcements/[id]/route');
+    const res = await item.PATCH(
+      new Request('http://localhost/api/v1/admin/announcements/' + id, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', 'x-session-token': token },
+        body: JSON.stringify({ title: '改后', pinned: true })
+      }),
+      { params: Promise.resolve({ id: String(id) }) }
+    );
+    expect(res.status).toBe(200);
+    expect(repo.getById(id)!.title).toBe('改后');
+    expect(repo.getById(id)!.pinned).toBe(true);
+  });
+
+  it('PATCH 转草稿后前台不可见', async () => {
+    const token = makeEditor();
+    const id = repo.create({ title: '转草稿', body: 'x' });
+    const item = await import('../src/app/api/v1/admin/announcements/[id]/route');
+    await item.PATCH(
+      new Request('http://localhost/api/v1/admin/announcements/' + id, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', 'x-session-token': token },
+        body: JSON.stringify({ status: 'draft' })
+      }),
+      { params: Promise.resolve({ id: String(id) }) }
+    );
+    expect(repo.listPublished()).toHaveLength(0);
+  });
+
+  it('DELETE 删除公告', async () => {
+    const token = makeEditor();
+    const id = repo.create({ title: '待删', body: 'x' });
+    const item = await import('../src/app/api/v1/admin/announcements/[id]/route');
+    const res = await item.DELETE(
+      new Request('http://localhost/api/v1/admin/announcements/' + id, {
+        method: 'DELETE',
+        headers: { 'x-session-token': token }
+      }),
+      { params: Promise.resolve({ id: String(id) }) }
+    );
+    expect(res.status).toBe(200);
+    expect(repo.getById(id)).toBeNull();
+  });
+
+  it('普通用户 PATCH 403', async () => {
+    const { token } = svc.register({ username: 'plain6', password: 'abc12345' });
+    const id = repo.create({ title: 'x', body: 'y' });
+    const item = await import('../src/app/api/v1/admin/announcements/[id]/route');
+    const res = await item.PATCH(
+      new Request('http://localhost/api/v1/admin/announcements/' + id, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', 'x-session-token': token },
+        body: JSON.stringify({ title: 'hack' })
+      }),
+      { params: Promise.resolve({ id: String(id) }) }
+    );
+    expect(res.status).toBe(403);
+  });
+});
