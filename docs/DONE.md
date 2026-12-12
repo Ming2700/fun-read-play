@@ -3,6 +3,19 @@
 > 只追加。已完成功能不再重做，只维护与回归。
 > 每项含：完成时间、PR、测试、文档、回归状态。
 
+## v0.3.0 · Phase 1 质量加固（2026-12-12）
+
+| 功能 | PR | 测试 | 文档 | 回归 |
+|---|---|---|---|---|
+| 项目宪法（愿景/阶段/路线图/DoD/基线/自检） | #22 | — | 9 份文档 | ✅ |
+| 性能基线脚本与实测 | #23 | 实测通过 | PERF_BASELINE.md | ✅ |
+| 前端错误落审计表 | #24 | 5 条 | OBSERVABILITY.md | ✅ |
+| 章节读取接入缓存 | #25 | 18 条 | MODULES / CONFIGURATION | ✅ |
+| Playwright E2E 主链路 | #26 | 9 条 | README / QUALITY_BASELINE | ✅ |
+| gitleaks secret 扫描进 CI | #27 | 假密钥实测检出 | SECURITY / QUALITY_BASELINE | ✅ |
+
+**Phase 1 门禁**：5/5 项完成，全新 clone 回归通过，无 P0 缺陷。
+
 ## v0.2.0 · 系统层补齐（2026-12-12）
 
 | 功能 | PR | 测试 | 文档 | 回归 |
