@@ -2,6 +2,25 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [0.3.0] - 2026-12-12
+
+### 新增（Phase 1 质量加固）
+- **项目宪法**：VISION / PHASES / LIVING_ROADMAP / DONE / FEATURE_MATRIX /
+  DEFINITION_OF_DONE / QUALITY_BASELINE / SELF_CHECK（#22）
+- **章节缓存**：命中快 30–38 倍，`?deep=1` 暴露命中率，`CHAPTER_CACHE=off` 可回退（#25）
+- **Playwright E2E**：9 条用例覆盖首页→游戏→阅读→积分主链路（#26）
+- **Secret 扫描**：gitleaks 进 CI，PR 区间扫描，假密钥实测阻断（#27）
+- **性能基线**：`npm run perf:baseline` 测量体积与耗时（#23）
+- **前端错误落库**：`audit_log` action=`client.error`，可按页面统计（#24）
+
+### 变更
+- CI 新增 `e2e` 与 `secrets` 两个 job
+- `.gitignore` 补 `playwright-report/`、`test-results/`
+
+### 已知限制
+- 章节缓存为进程内内存，多实例不共享，生产需换 Redis（已在文档标注）
+- E2E 在无浏览器环境需 `E2E_CHROMIUM_PATH` 指定 Chrome
+
 ## [Unreleased]
 
 ### 计划中
