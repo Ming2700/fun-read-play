@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getBook, listChapters } from '@/modules/reading/repository';
+import { FavoriteButton } from '@/components/library/FavoriteButton';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,6 +24,9 @@ export default async function TocPage({ params }: { params: Promise<{ bookId: st
           {book.author} · {book.dynasty} · 共 {book.chapterCount} 回 · {book.charCount.toLocaleString()} 字
         </p>
         <p className="mt-2 text-sm leading-relaxed text-[rgb(var(--muted))]">{book.description}</p>
+        <div className="mt-3">
+          <FavoriteButton bookId={book.id} />
+        </div>
       </header>
       <div className="grid gap-1.5 sm:grid-cols-2">
         {chapters.map((c) => (
